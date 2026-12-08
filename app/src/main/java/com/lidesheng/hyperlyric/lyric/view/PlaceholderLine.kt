@@ -6,6 +6,8 @@
 
 package com.lidesheng.hyperlyric.lyric.view
 
+import com.lidesheng.hyperlyric.common.lyric.METADATA_KEY_AUTHOR_CREDIT
+import com.lidesheng.hyperlyric.common.lyric.METADATA_KEY_TTML_AUTHOR
 import com.lidesheng.hyperlyric.lyric.model.LyricLine
 import com.lidesheng.hyperlyric.lyric.model.RichLyricLine
 import com.lidesheng.hyperlyric.lyric.model.interfaces.IRichLyricLine
@@ -76,3 +78,50 @@ internal fun countdownPlaceholderLine(
             METADATA_COUNTDOWN_STYLE to style.name
         )
     }
+
+internal data class AuthorCreditTexts(
+    val mainFormat: String,
+    val separator: String,
+    val secondary: String,
+)
+
+private const val AUTHOR_CREDIT_DELAY_MS = 1_000L
+private const val MIN_AUTHOR_CREDIT_DURATION_MS = 5_000L
+
+internal fun authorCreditLine(
+    lines: List<IRichLyricLine>,
+    texts: AuthorCreditTexts?,
+    tailTimeoutDelayMs: Long = 0L,
+): RichLyricLine? {
+    if (texts == null) return null
+    val logins = lines.firstNotNullOfOrNull { line ->
+        line.metadata?.getString(METADATA_KEY_TTML_AUTHOR)
+    }?.split('\n')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+    if (logins.isEmpty()) return null
+    val anchor = lines.maxOfOrNull { it.end } ?: return null
+    if (anchor <= 0L) return null
+    val begin = if (anchor > Long.MAX_VALUE - AUTHOR_CREDIT_DELAY_MS) {
+        Long.MAX_VALUE
+    } else {
+        anchor + AUTHOR_CREDIT_DELAY_MS
+    }
+    val timeoutDelay = tailTimeoutDelayMs.coerceAtLeast(
+        AUTHOR_CREDIT_DELAY_MS + MIN_AUTHOR_CREDIT_DURATION_MS
+    )
+    val end = if (anchor > Long.MAX_VALUE - timeoutDelay) {
+        Long.MAX_VALUE
+    } else {
+        anchor + timeoutDelay
+    }
+    if (end <= begin) return null
+    val names = logins.joinToString(texts.separator) { "@$it" }
+    return RichLyricLine(
+        begin = begin,
+        end = end,
+        duration = end - begin,
+        text = texts.mainFormat.format(names),
+        secondary = texts.secondary,
+    ).apply {
+        metadata = lyricMetadataOf(METADATA_KEY_AUTHOR_CREDIT to "true")
+    }
+}

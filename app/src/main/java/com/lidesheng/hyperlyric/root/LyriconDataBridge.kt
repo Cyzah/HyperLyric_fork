@@ -15,6 +15,7 @@ import com.lidesheng.hyperlyric.lyric.model.LyricMediaMetadata
 import com.lidesheng.hyperlyric.lyric.model.extensions.TimingNavigator
 import com.lidesheng.hyperlyric.lyric.model.interfaces.IRichLyricLine
 import com.lidesheng.hyperlyric.lyric.view.InterludeTracker
+import com.lidesheng.hyperlyric.lyric.view.AuthorCreditTexts
 import com.lidesheng.hyperlyric.lyric.view.SongPreprocessor
 import com.lidesheng.hyperlyric.lyric.view.TimedLine
 import com.lidesheng.hyperlyric.lyric.view.TitleSlot
@@ -44,6 +45,7 @@ object LyriconDataBridge {
     private const val HOT_RELOAD_LINE = "line"
     private const val HOT_RELOAD_TEXT = "text"
     private const val HOT_RELOAD_TEXT_MODE = "textMode"
+    private const val HOT_RELOAD_FULL_SONG_TIMELINE = "fullSongTimeline"
     private const val HOT_RELOAD_POSITION = "position"
     private const val HOT_RELOAD_SPEED = "speed"
     private const val HOT_RELOAD_PLAYING = "playing"
@@ -181,6 +183,21 @@ object LyriconDataBridge {
     @Volatile
     private var tailTimeoutDelaySeconds = RootConstants.DEFAULT_HOOK_TAIL_TIMEOUT_DELAY_SECONDS
 
+    /** 尾奏超时行为；保持不变时作者署名行结束后常驻，其余行为在署名行显示完后触发。 */
+    @Volatile
+    private var tailTimeoutBehavior = RootConstants.DEFAULT_HOOK_TAIL_TIMEOUT_BEHAVIOR
+
+    /** 是否在最后一句歌词结束后显示 AMLL TTML 歌词作者署名行。 */
+    @Volatile
+    private var showLyricAuthor = RootConstants.DEFAULT_HOOK_AMLL_TTML_SHOW_AUTHOR
+
+    /** 作者署名行的本地化文案，由宿主在初始化时解析模块资源后注入。 */
+    @Volatile
+    private var authorCreditTexts: AuthorCreditTexts? = null
+
+    /** 合成的作者署名行，独立于主时间轴；无作者元数据或开关关闭时为 null。 */
+    private var authorCreditLine: TimedLine? = null
+
     /** 当前歌词内容是否命中纯音乐标记，随歌曲/歌词/单行更新重算。 */
     @Volatile
     var currentSongIsPureMusic: Boolean = false
@@ -283,14 +300,15 @@ object LyriconDataBridge {
             putString(HOT_RELOAD_SOURCE, metadata?.sourceId)
             putString(HOT_RELOAD_PACKAGE, currentLyricPackageName)
             putString(HOT_RELOAD_SONG, hotReloadJson.encodeToString(song.deepCopy()))
-            currentLyricLine?.let { line ->
-                putString(
-                    HOT_RELOAD_LINE,
-                    hotReloadJson.encodeToString(line.toNeutralRichLine())
-                )
+            val hasFullSongTimeline = fullSongLyricsAvailable == true
+            if (!isTextMode && !hasFullSongTimeline) {
+                currentLyricLine?.let { line ->
+                    putString(HOT_RELOAD_LINE, hotReloadJson.encodeToString(line.toNeutralRichLine()))
+                }
             }
             putString(HOT_RELOAD_TEXT, currentLyric)
             putBoolean(HOT_RELOAD_TEXT_MODE, isTextMode)
+            putBoolean(HOT_RELOAD_FULL_SONG_TIMELINE, hasFullSongTimeline)
             putLong(HOT_RELOAD_POSITION, clock.positionMs)
             putFloat(HOT_RELOAD_SPEED, clock.playbackSpeed)
             putBoolean(HOT_RELOAD_PLAYING, playbackClock.isPlaying)
@@ -342,13 +360,15 @@ object LyriconDataBridge {
         resetPlaybackClock(position, playing, speed, isActive = snapshot.getBoolean(HOT_RELOAD_ACTIVE, false))
         if (snapshot.getBoolean(HOT_RELOAD_TEXT_MODE, false)) {
             updateLyric(snapshot.getString(HOT_RELOAD_TEXT))
+        } else if (snapshot.getBoolean(HOT_RELOAD_FULL_SONG_TIMELINE, fullSongLyricsAvailable == true)) {
+            updatePosition(position)
         } else {
+            currentPosition = position
             snapshot.getString(HOT_RELOAD_LINE)?.let { lineJson ->
                 runCatching {
                     hotReloadJson.decodeFromString<RichLyricLine>(lineJson)
                 }.getOrNull()?.let(::updateLyricLine)
             }
-            updatePosition(position)
         }
         return true
     }
@@ -391,6 +411,7 @@ object LyriconDataBridge {
             timingNavigator = TimingNavigator(emptyArray())
             interludeCountdownNavigator = TimingNavigator(emptyArray())
             leadingPlaceholderLine = null
+            authorCreditLine = null
         }
     }
 
@@ -451,6 +472,7 @@ object LyriconDataBridge {
         isTextMode = false
         plainTextMarqueeOriginActiveTimeMs = 0L
         leadingPlaceholderLine = null
+        authorCreditLine = null
         fullSongLyricsAvailable = null
         currentSongIsPureMusic = false
         currentSongInTailTimeout = false
@@ -525,28 +547,43 @@ object LyriconDataBridge {
         return true
     }
 
-    /** 切换尾奏超时时长：超时点由时长推导，需要重算时间线。 */
     fun updateTailTimeoutDelaySeconds(seconds: Int): Boolean {
         val normalized = RootConstants.normalizeTailTimeoutDelaySeconds(seconds)
         if (tailTimeoutDelaySeconds == normalized) return false
         tailTimeoutDelaySeconds = normalized
-
-        val song = currentSong?.takeIf {
-            !isTextMode && fullSongLyricsAvailable != null
-        } ?: return true
-        rebuildTimeline(song, selectCurrentPosition = true)
+        rebuildCurrentSongTimeline()
         return true
+    }
+
+    fun updateTailTimeoutBehavior(behavior: Int): Boolean {
+        val normalized = RootConstants.normalizeTailTimeoutBehavior(behavior)
+        if (tailTimeoutBehavior == normalized) return false
+        tailTimeoutBehavior = normalized
+        if (fullSongLyricsAvailable == true) updatePosition(currentPosition)
+        return true
+    }
+
+    fun updateShowLyricAuthorEnabled(enabled: Boolean): Boolean {
+        if (showLyricAuthor == enabled) return false
+        showLyricAuthor = enabled
+        rebuildCurrentSongTimeline()
+        return true
+    }
+
+    internal fun updateAuthorCreditTexts(texts: AuthorCreditTexts?) {
+        if (authorCreditTexts == texts) return
+        authorCreditTexts = texts
+        if (showLyricAuthor) rebuildCurrentSongTimeline()
+    }
+
+    private fun rebuildCurrentSongTimeline() {
+        if (fullSongLyricsAvailable != true) return
+        currentSong?.let { rebuildTimeline(it, selectCurrentPosition = true) }
     }
 
     fun updatePosition(position: Long): Boolean {
         currentPosition = position
-        if (isTextMode) return false
-        val song = currentSong ?: return false
-        val lyrics = song.lyrics
-        if (lyrics.isNullOrEmpty()) {
-            // Music-information time fields are refreshed by the metadata renderer.
-            return false
-        }
+        if (fullSongLyricsAvailable != true) return false
 
         // 先展示此刻有效的源歌词行；开唱前只有当前没有源内容时才补前奏占位行。
         val activeLines = buildList {
@@ -580,10 +617,15 @@ object LyriconDataBridge {
         } else {
             null
         }
+        val keepAfterTailTimeout = tailTimeoutBehavior == RootConstants.TAIL_TIMEOUT_BEHAVIOR_KEEP
+        val authorCredit = authorCreditLine?.takeIf {
+            position >= it.begin && (position < it.end || keepAfterTailTimeout)
+        }
         val selectedLines = when {
             showPreludePlaceholder -> listOf(preludePlaceholder)
             interludeCountdown != null -> listOf(interludeCountdown)
             activeLines.isNotEmpty() -> activeLines
+            authorCredit != null -> listOf(authorCredit)
             previewLine != null -> listOf(previewLine)
             // Without a preview candidate, retain the previous line through instrumental sections.
             else -> timingNavigator.findPreviousEntry(position)?.let(::listOf).orEmpty()
@@ -757,15 +799,19 @@ object LyriconDataBridge {
     private fun rebuildTimeline(song: Song, selectCurrentPosition: Boolean) {
         currentSongIsPureMusic = isPureMusicSongLyrics(song.lyrics.orEmpty().map { it.text })
         val processor = SongPreprocessor(
-            resolveTitleSlot(placeholderFormat),
-            showLongInterludeCountdown,
-            showLyricPreview
+            placeholder = resolveTitleSlot(placeholderFormat),
+            showLongInterludeCountdown = showLongInterludeCountdown,
+            showLyricPreview = showLyricPreview,
+            showLyricAuthor = showLyricAuthor,
+            authorCreditTexts = authorCreditTexts,
+            tailTimeoutDelayMs = tailTimeoutDelaySeconds * 1_000L,
         )
         val prepared = processor.prepare(song.deepCopy())
         timingNavigator = TimingNavigator(prepared.lines.toTypedArray())
         interludeCountdownNavigator =
             TimingNavigator(prepared.interludeCountdowns.toTypedArray())
         leadingPlaceholderLine = prepared.leadingPlaceholder
+        authorCreditLine = prepared.authorCreditLine
         if (prepared.interludeCountdowns.isNotEmpty()) {
             HookLogger.d(
                 TAG,
@@ -773,7 +819,8 @@ object LyriconDataBridge {
             )
         }
         fullSongLyricsAvailable = prepared.hasRenderableLyrics
-        tailTimeoutDeadlineMs = resolveTailTimeoutDeadline(prepared.lines)
+        tailTimeoutDeadlineMs = prepared.authorCreditLine?.end
+            ?: resolveTailTimeoutDeadline(prepared.lines)
         // 是否"此刻没有正在唱的行"只能由选行判定，这里先保守置否；selectCurrentPosition 为真时
         // 随后的 updatePosition 会立刻按真实选行重算，为假时等下一次位置采样重算。
         currentSongInTailTimeout = false

@@ -12,6 +12,18 @@ internal const val METADATA_KEY_ALIGNMENT_RESOLVED = "hyperlyric:alignment-resol
 internal const val METADATA_KEY_AMLL_TTML_SOURCE = "amll:ttml"
 
 /**
+ * AMLL TTML 解析器写入的歌词作者 GitHub 用户名（ttmlAuthorGithubLogin），
+ * 多个作者以换行连接。宿主据此在最后一句歌词结束后合成作者署名行。
+ */
+internal const val METADATA_KEY_TTML_AUTHOR = "amll:ttml-author"
+
+/**
+ * 宿主合成的歌词作者署名行标记。署名行的副行固定显示驱动文案，
+ * 不参与翻译/罗马音/背景人声等副行内容开关的筛选。
+ */
+internal const val METADATA_KEY_AUTHOR_CREDIT = "hyperlyric:author-credit"
+
+/**
  * The host-side presentation boundary for one lyric frame.
  *
  * A source may provide more than two active lines, but the Super Island renderer intentionally
@@ -49,6 +61,13 @@ internal object LyricPresentationResolver {
         val currentPrimary = visibleLines.firstOrNull()
             ?: alignedLines.firstOrNull()
             ?: return LyricPresentation(null)
+        // 作者署名行是静态署名内容：副行固定显示驱动文案，不参与对唱/副行内容策略。
+        if (currentPrimary.metadata?.getBoolean(METADATA_KEY_AUTHOR_CREDIT) == true) {
+            return LyricPresentation(
+                primary = currentPrimary,
+                secondaryContent = LyricSecondaryContent.BACKGROUND_VOCAL
+            )
+        }
         // Derive row ownership from this continuous overlap, not a View's previous frame or
         // the first singer in the entire song. A completed main row may remain while its
         // independently timed sibling is still singing. Gap/preview rows never enter this path.

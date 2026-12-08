@@ -14,7 +14,10 @@ import com.lidesheng.hyperlyric.lyric.model.lyricMetadataOf
 internal class SongPreprocessor(
     private val placeholder: TitleSlot,
     private val showLongInterludeCountdown: Boolean,
-    private val showLyricPreview: Boolean = false
+    private val showLyricPreview: Boolean = false,
+    private val showLyricAuthor: Boolean = false,
+    private val authorCreditTexts: AuthorCreditTexts? = null,
+    private val tailTimeoutDelayMs: Long = 0L,
 ) {
 
     companion object {
@@ -53,11 +56,18 @@ internal class SongPreprocessor(
             ?.let { leadingPlaceholderLine(song, it) }
             ?.let(::TimedLine)
 
+        val authorCredit = if (showLyricAuthor) {
+            authorCreditLine(lines, authorCreditTexts, tailTimeoutDelayMs)?.let(::TimedLine)
+        } else {
+            null
+        }
+
         return PreparedSongLyrics(
             lines = lines,
             leadingPlaceholder = leadingPlaceholder,
             interludeCountdowns = interludeCountdowns(lines),
-            hasRenderableLyrics = lines.isNotEmpty()
+            hasRenderableLyrics = lines.isNotEmpty(),
+            authorCreditLine = authorCredit
         )
     }
 
@@ -202,7 +212,9 @@ internal data class PreparedSongLyrics(
     val leadingPlaceholder: TimedLine?,
     /** 长间奏的倒计时占位行，独立于 [lines]，不参与真实歌词行检索 */
     val interludeCountdowns: List<TimedLine>,
-    val hasRenderableLyrics: Boolean
+    val hasRenderableLyrics: Boolean,
+    /** 歌词作者署名行，独立于 [lines]，不参与真实歌词行检索。 */
+    val authorCreditLine: TimedLine? = null
 )
 
 internal class TimedLine(val line: IRichLyricLine) : IRichLyricLine by line {

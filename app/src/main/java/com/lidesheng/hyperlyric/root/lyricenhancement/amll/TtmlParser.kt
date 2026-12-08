@@ -4,6 +4,7 @@ import android.util.Xml
 import com.lidesheng.hyperlyric.common.lyric.METADATA_KEY_ALIGNMENT_RESOLVED
 import com.lidesheng.hyperlyric.common.lyric.METADATA_KEY_AGENT_TYPE
 import com.lidesheng.hyperlyric.common.lyric.METADATA_KEY_AMLL_TTML_SOURCE
+import com.lidesheng.hyperlyric.common.lyric.METADATA_KEY_TTML_AUTHOR
 import com.lidesheng.hyperlyric.lyric.model.LyricMetadata
 import com.lidesheng.hyperlyric.lyric.model.LyricWord
 import com.lidesheng.hyperlyric.lyric.model.RichLyricLine
@@ -51,6 +52,13 @@ internal class TtmlParser {
         private const val TAG_PARAGRAPH = "p"
         private const val TAG_SPAN = "span"
         private const val TAG_AGENT = "agent"
+        private const val TAG_HEAD = "head"
+        private const val TAG_META = "meta"
+
+        private const val META_KEY_AUTHOR_GITHUB_LOGIN = "ttmlAuthorGithubLogin"
+        private const val MAX_AUTHOR_LOGINS = 32
+        private const val MAX_AUTHOR_LOGIN_LENGTH = 39
+        private val AUTHOR_LOGIN_PATTERN = Regex("[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
 
         /** head iTunesMetadata 内的块级翻译元素本地名（transliterations 下的 transliteration 不含此名） */
         private const val TAG_ITUNES_TRANSLATION = "translation"
@@ -217,7 +225,9 @@ internal class TtmlParser {
                 paragraphs = doc.paragraphs,
                 preferredLang = preferredLang,
                 itunesTranslations = doc.itunesTranslations,
-                agentTypes = doc.agentTypes
+                agentTypes = doc.agentTypes,
+                authorCreditLogins = doc.authorLogins.values.takeIf { it.isNotEmpty() }
+                    ?.joinToString("\n")
             )
             if (lines.isEmpty()) {
                 HookLogger.d(LOG_TAG, "TTML 解析为空: 无有效行")
@@ -239,14 +249,17 @@ internal class TtmlParser {
         val paragraphs: MutableList<ParsedParagraph> = mutableListOf(),
         val itunesTranslations: MutableMap<String, MutableList<TranslationCandidate>> = mutableMapOf(),
         val agentTypes: MutableMap<String, String> = mutableMapOf(),
+        val authorLogins: MutableMap<String, String> = linkedMapOf(),
     )
 
     private fun parseDocument(parser: XmlPullParser): ParsedDocument {
         val doc = ParsedDocument()
+        var inHead = false
         var eventType = parser.eventType
         while (eventType != XmlPullParser.END_DOCUMENT) {
             if (eventType == XmlPullParser.START_TAG) {
                 when (parser.name) {
+                    TAG_HEAD -> if (parser.depth == 2) inHead = true
                     TAG_PARAGRAPH -> doc.paragraphs.add(parseParagraph(parser))
                     // head 内 iTunesMetadata/translations 块级翻译（body 中无此标签名）
                     TAG_ITUNES_TRANSLATION ->
@@ -259,7 +272,21 @@ internal class TtmlParser {
                         }
                         skipCurrentElement(parser)
                     }
+                    TAG_META -> {
+                        if (inHead && doc.authorLogins.size < MAX_AUTHOR_LOGINS &&
+                            attrValue(parser, "key") == META_KEY_AUTHOR_GITHUB_LOGIN
+                        ) {
+                            val login = attrValue(parser, "value")?.trim()
+                            if (login != null && login.length <= MAX_AUTHOR_LOGIN_LENGTH &&
+                                AUTHOR_LOGIN_PATTERN.matches(login)
+                            ) {
+                                doc.authorLogins.putIfAbsent(login.lowercase(Locale.ROOT), login)
+                            }
+                        }
+                    }
                 }
+            } else if (eventType == XmlPullParser.END_TAG && parser.depth == 2 && parser.name == TAG_HEAD) {
+                inHead = false
             }
             eventType = parser.next()
         }
@@ -522,6 +549,7 @@ internal class TtmlParser {
         preferredLang: String?,
         itunesTranslations: Map<String, List<TranslationCandidate>>,
         agentTypes: Map<String, String>,
+        authorCreditLogins: String?,
     ): List<RichLyricLine> {
         val merged = mutableListOf<RichLyricLine>()
         for (paragraph in paragraphs) {
@@ -532,7 +560,7 @@ internal class TtmlParser {
                     paragraph.translations.addAll(itunesTranslations[key].orEmpty())
                 }
             }
-            val line = buildLine(paragraph, preferredLang, agentTypes) ?: continue
+            val line = buildLine(paragraph, preferredLang, agentTypes, authorCreditLogins) ?: continue
             val lastIndex = merged.lastIndex
             val last = merged.getOrNull(lastIndex)
             if (last != null && last.begin == line.begin) {
@@ -556,6 +584,7 @@ internal class TtmlParser {
         paragraph: ParsedParagraph,
         preferredLang: String?,
         agentTypes: Map<String, String>,
+        authorCreditLogins: String?,
     ): RichLyricLine? {
         val bgText = buildString {
             paragraph.bgWords.forEach { append(it.text.orEmpty()) }
@@ -578,6 +607,9 @@ internal class TtmlParser {
         paragraph.agent?.let { agent ->
             metadataValues[METADATA_KEY_AGENT] = agent
             agentTypes[agent]?.let { type -> metadataValues[METADATA_KEY_AGENT_TYPE] = type }
+        }
+        if (authorCreditLogins != null) {
+            metadataValues[METADATA_KEY_TTML_AUTHOR] = authorCreditLogins
         }
         val metadata = LyricMetadata(metadataValues)
 
