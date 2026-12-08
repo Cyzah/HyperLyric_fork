@@ -249,18 +249,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: 同步 Preview 到 Telegram Send Preview to Telegram
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_PREVIEW_CHAT_ID }}
-          RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
-          ANNOUNCEMENT_HEADER: 自动构建的最新预览版
-          ANNOUNCEMENT_BRANCH: ${{ github.ref_name }}
-          RELEASE_NOTES_ZH_FILE: preview-notes-zh.md
-          APK: HyperLyric-${{ steps.metadata.outputs.tag }}.apk
-        shell: bash
-        run: bash .github/scripts/send-telegram-release.sh
-
       - name: 清理临时签名文件 Cleanup Signing Files
         if: always()
         shell: bash
