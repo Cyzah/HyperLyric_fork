@@ -13,7 +13,7 @@ import com.lidesheng.hyperlyric.lyric.model.Song
 import com.lidesheng.hyperlyric.lyric.model.interfaces.IRichLyricLine
 import com.lidesheng.hyperlyric.lyric.source.LyricSink
 import com.lidesheng.hyperlyric.root.LyriconDataBridge
-import com.lidesheng.hyperlyric.root.island.effects.IslandMusicWaveEffects
+import com.lidesheng.hyperlyric.root.island.effects.color.IslandMusicWaveColorHooker
 import com.lidesheng.hyperlyric.root.island.renderer.LyricRenderer
 import com.lidesheng.hyperlyric.root.media.CurrentMediaInfoResolver
 import com.lidesheng.hyperlyric.root.media.LyricColorBindingCoordinator
@@ -85,7 +85,7 @@ internal class RootLyricSink(
 
     private companion object {
         const val TAG = "RootLyricSink"
-        const val MIN_POSITION_DISPATCH_INTERVAL_MS = 33L
+        const val MIN_POSITION_DISPATCH_INTERVAL_MS = 100L
         const val MIN_VALID_PLAYBACK_SPEED = 0.1f
         const val MAX_VALID_PLAYBACK_SPEED = 4f
         const val SPEED_CHANGE_EPSILON = 0.01f
@@ -428,7 +428,7 @@ internal class RootLyricSink(
                 "颜色绑定未就绪: trigger=$reason, reason=${update.reason}"
             }
             if (update.stateChanged) {
-                IslandMusicWaveEffects.refresh()
+                IslandMusicWaveColorHooker.refresh()
                 renderer.updateTextColors()
             }
             return
@@ -444,7 +444,7 @@ internal class RootLyricSink(
                     "tokenHash=${colorSession.sessionToken.hashCode()}"
         }
         if (update.stateChanged) {
-            IslandMusicWaveEffects.refresh()
+            IslandMusicWaveColorHooker.refresh()
             renderer.updateTextColors()
         }
     }
@@ -452,7 +452,7 @@ internal class RootLyricSink(
     private fun endColorBinding() {
         cancelArtworkColorRefresh()
         if (LyricColorBindingCoordinator.clear()) {
-            IslandMusicWaveEffects.refresh()
+            IslandMusicWaveColorHooker.refresh()
         }
     }
 

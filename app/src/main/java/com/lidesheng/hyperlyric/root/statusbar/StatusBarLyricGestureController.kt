@@ -14,7 +14,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import com.lidesheng.hyperlyric.common.LyricTypePreference
 import com.lidesheng.hyperlyric.common.RootConstants
-import com.lidesheng.hyperlyric.root.HookEntry
+import com.lidesheng.hyperlyric.hook.HookEntry
 import com.lidesheng.hyperlyric.root.LyriconDataBridge
 import com.lidesheng.hyperlyric.root.island.hooks.IslandPlaybackControllerResolver
 import com.lidesheng.hyperlyric.root.utils.HookLogger
@@ -318,6 +318,9 @@ internal class StatusBarLyricGestureController(
             RootConstants.STATUS_BAR_LYRIC_GESTURE_ACTION_TEMPORARY_HIDE_LYRIC ->
                 StatusBarLyricRenderer.toggleTemporaryLyricHide()
 
+            RootConstants.STATUS_BAR_LYRIC_GESTURE_ACTION_HIDE_LYRIC ->
+                StatusBarLyricRenderer.togglePersistentLyricHide()
+
             RootConstants.STATUS_BAR_LYRIC_GESTURE_ACTION_OPEN_MEDIA_APP ->
                 performOpenMediaApp()
 
@@ -597,6 +600,7 @@ internal class StatusBarLyricGestureController(
             RootConstants.STATUS_BAR_LYRIC_GESTURE_ACTION_OPEN_MIPLAY,
             RootConstants.STATUS_BAR_LYRIC_GESTURE_ACTION_OPEN_MEDIA_APP_FREEFORM,
             RootConstants.STATUS_BAR_LYRIC_GESTURE_ACTION_TEMPORARY_HIDE_LYRIC,
+            RootConstants.STATUS_BAR_LYRIC_GESTURE_ACTION_HIDE_LYRIC,
         )
 
         val SWIPE_ACTIONS = setOf(

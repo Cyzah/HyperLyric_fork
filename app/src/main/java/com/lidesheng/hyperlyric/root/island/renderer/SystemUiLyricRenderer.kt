@@ -1,7 +1,7 @@
 package com.lidesheng.hyperlyric.root.island.renderer
 
 import com.lidesheng.hyperlyric.common.media.MediaMetadataHelper
-import com.lidesheng.hyperlyric.root.island.effects.IslandMusicWaveEffects
+import com.lidesheng.hyperlyric.root.island.effects.color.IslandMusicWaveColorHooker
 
 import com.lidesheng.hyperlyric.root.statusbar.StatusBarLyricRenderer
 
@@ -30,7 +30,7 @@ internal object SystemUiLyricRenderer : LyricRenderer {
     internal fun onArtworkColorsReady(mediaInfo: MediaMetadataHelper.MediaInfo) {
         BaseIslandRenderer.onArtworkColorsReady(mediaInfo)
         StatusBarLyricRenderer.updateTextColors(mediaInfo)
-        IslandMusicWaveEffects.refresh()
+        IslandMusicWaveColorHooker.refresh()
     }
 
     override fun updatePosition(position: Long, playbackSpeed: Float) {

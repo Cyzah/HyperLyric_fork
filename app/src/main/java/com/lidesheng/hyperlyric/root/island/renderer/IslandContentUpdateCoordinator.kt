@@ -7,13 +7,13 @@ import com.lidesheng.hyperlyric.common.LyricTextColorStylePolicy
 import com.lidesheng.hyperlyric.common.RootConstants
 import com.lidesheng.hyperlyric.common.SuperIslandContentStylePolicy
 import com.lidesheng.hyperlyric.common.media.MediaMetadataHelper
-import com.lidesheng.hyperlyric.root.HookEntry
+import com.lidesheng.hyperlyric.hook.HookEntry
 import com.lidesheng.hyperlyric.root.LyriconDataBridge
 import com.lidesheng.hyperlyric.root.island.config.IslandSlotRuntimeConfig
 import com.lidesheng.hyperlyric.root.island.content.SlotContentCoordinator
 import com.lidesheng.hyperlyric.root.island.content.IslandSlotStyleAssembler
 import com.lidesheng.hyperlyric.root.island.effects.album.IslandAlbumCoverStyleHooker
-import com.lidesheng.hyperlyric.root.island.effects.IslandMusicWaveEffects
+import com.lidesheng.hyperlyric.root.island.effects.color.IslandMusicWaveColorHooker
 import com.lidesheng.hyperlyric.root.island.host.IslandHostFacade
 import com.lidesheng.hyperlyric.root.island.host.IslandProbeUtils
 import com.lidesheng.hyperlyric.root.island.host.IslandViewRegistry
@@ -66,7 +66,7 @@ internal object IslandContentUpdateCoordinator {
             playbackActive
         )
         if (hostKind == IslandViewRegistry.HostKind.REAL) {
-            IslandMusicWaveEffects.refresh()
+            IslandMusicWaveColorHooker.refresh()
         }
         updateMonochromeIconTextColor(view, config)
     }
@@ -109,7 +109,7 @@ internal object IslandContentUpdateCoordinator {
             playbackActive = playbackActive
         )
         if (hostKind == IslandViewRegistry.HostKind.REAL) {
-            IslandMusicWaveEffects.refresh()
+            IslandMusicWaveColorHooker.refresh()
         }
         updateMonochromeIconTextColor(view, config)
     }
@@ -141,10 +141,12 @@ internal object IslandContentUpdateCoordinator {
         config: IslandSlotRuntimeConfig,
         playbackActive: Boolean
     ) {
-        val packageName = LyriconDataBridge.currentLyricPackageName.orEmpty()
-        val mediaInfo = LyriconDataBridge.currentResolvedMediaInfo
-            ?.takeIf { it.identity.packageName == packageName }
-            ?: CurrentMediaInfoResolver.getMediaInfo(view.context, packageName, HookLogger)
+        val currentPackage = LyriconDataBridge.currentLyricPackageName.orEmpty()
+        val mediaInfo = LyriconDataBridge.currentResolvedMediaInfo?.takeIf {
+            currentPackage.isEmpty() || it.identity.packageName == currentPackage
+        } ?: CurrentMediaInfoResolver.getMediaInfo(
+            view.context, currentPackage, HookLogger
+        )
         updateLyricSlot(
             view,
             IslandProbeUtils.LEFT_TEST_VIEW_TAG,
@@ -364,11 +366,9 @@ internal object IslandContentUpdateCoordinator {
             LyricTextColorStylePolicy.usesCoverColor(
                 LyricTextColorStylePolicy.read(prefs)
             ) ||
-                    (SuperIslandContentStylePolicy.isMusicWaveVisible(
-                        SuperIslandContentStylePolicy.readMusicWaveMode(prefs)
-                    ) && SuperIslandContentStylePolicy.usesMusicWaveCoverColor(
-                        SuperIslandContentStylePolicy.readMusicWaveColorStyle(prefs)
-                    )) ||
+                    SuperIslandContentStylePolicy.usesMusicWaveCoverColor(
+                        SuperIslandContentStylePolicy.readMusicWaveStyle(prefs)
+                    ) ||
                     prefs.getBoolean(
                         RootConstants.KEY_HOOK_ISLAND_GLOW_EXTRACT_COLOR,
                         RootConstants.DEFAULT_HOOK_ISLAND_GLOW_EXTRACT_COLOR
@@ -379,7 +379,7 @@ internal object IslandContentUpdateCoordinator {
         val previousColorRevision = CoverColorHelper.cachedColorsRevision(colorSession)
         CoverColorHelper.ensureArtworkColors(mediaInfo)
         if (previousColorRevision != null && CoverColorHelper.cachedColorsRevision(colorSession) == null) {
-            IslandMusicWaveEffects.refresh()
+            IslandMusicWaveColorHooker.refresh()
         }
     }
 }

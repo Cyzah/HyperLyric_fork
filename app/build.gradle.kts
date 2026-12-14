@@ -14,8 +14,8 @@ android {
         applicationId = "com.lidesheng.hyperlyric"
         minSdk = 33
         targetSdk = 37
-        versionCode = 1945
-        versionName = "8.0"
+        versionCode = 1946
+        versionName = "8.1"
 
         ndk {
             abiFilters.add("arm64-v8a")
@@ -52,6 +52,12 @@ android {
         aidl = true
     }
 
+    packaging {
+        dex {
+            useLegacyPackaging = true
+        }
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
@@ -64,9 +70,7 @@ dependencies {
 
     // --- 基本依赖 ---
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity)
-    implementation(libs.androidx.palette.ktx)
     implementation(libs.hiddenapibypass)
 
     // Shizuku
@@ -80,7 +84,8 @@ dependencies {
     // SuperLyric API
     implementation(libs.superlyricapi)
 
-    // Lyricon Subscriber SDK
+    // Lyricon Central & Subscriber SDK
+    implementation(libs.lyricon.central)
     implementation(libs.lyricon.subscriber)
 
     // --- 布局兼容 ---
@@ -92,7 +97,6 @@ dependencies {
     implementation(composeBom)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.reorderable)
 
     // Activity Compose
@@ -105,7 +109,6 @@ dependencies {
     implementation(libs.miuix.glass.android)
     implementation(libs.miuix.icons.symbol.android)
     implementation(libs.miuix.nav.android)
-    implementation(libs.androidx.compose.animation.graphics)
 
     // --- 调试工具 ---
     debugImplementation(libs.androidx.compose.ui.tooling)

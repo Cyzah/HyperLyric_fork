@@ -244,12 +244,12 @@ object RootConstants {
     const val KEY_HOOK_LYRIC_PREVIEW = "key_hook_lyric_preview"
     const val KEY_HOOK_LYRIC_LONG_INTERLUDE_COUNTDOWN =
         "key_hook_lyric_long_interlude_countdown"
+    const val KEY_HOOK_DISABLE_BUILTIN_LYRICON_CENTRAL =
+        "key_hook_disable_builtin_lyricon_central"
     const val KEY_HOOK_NO_LYRICS_LYRIC_BEHAVIOR = "key_hook_no_lyrics_lyric_behavior"
     const val KEY_HOOK_TAIL_TIMEOUT_BEHAVIOR = "key_hook_tail_timeout_behavior"
     const val KEY_HOOK_TAIL_TIMEOUT_DELAY_SECONDS = "key_hook_tail_timeout_delay_seconds"
-    const val KEY_HOOK_ISLAND_MUSIC_WAVE_COLOR_STYLE =
-        "key_hook_island_music_wave_color_style"
-    const val KEY_HOOK_ISLAND_MUSIC_WAVE_MODE = "key_hook_island_music_wave_mode"
+    const val KEY_HOOK_ISLAND_MUSIC_WAVE_STYLE = "key_hook_island_music_wave_style"
 
     // ================= ANIMATION & MARQUEE KEYS =================
     const val KEY_HOOK_ANIM_ENABLE = "key_hook_anim_enable"
@@ -399,6 +399,7 @@ object RootConstants {
     const val STATUS_BAR_LYRIC_GESTURE_ACTION_TEMPORARY_HIDE_LYRIC = 4
     const val STATUS_BAR_LYRIC_GESTURE_ACTION_OPEN_MEDIA_APP_FREEFORM = 5
     const val STATUS_BAR_LYRIC_GESTURE_ACTION_OPEN_MIPLAY = 6
+    const val STATUS_BAR_LYRIC_GESTURE_ACTION_HIDE_LYRIC = 7
     const val DEFAULT_HOOK_STATUS_BAR_LYRIC_DOUBLE_TAP_ACTION =
         STATUS_BAR_LYRIC_GESTURE_ACTION_NONE
     const val DEFAULT_HOOK_STATUS_BAR_LYRIC_LONG_PRESS_ACTION =
@@ -649,6 +650,7 @@ object RootConstants {
     const val DEFAULT_HOOK_PLACEHOLDER_FORMAT = PLACEHOLDER_FORMAT_COUNTDOWN
     const val DEFAULT_HOOK_LYRIC_PREVIEW = false
     const val DEFAULT_HOOK_LYRIC_LONG_INTERLUDE_COUNTDOWN = true
+    const val DEFAULT_HOOK_DISABLE_BUILTIN_LYRICON_CENTRAL = false
 
     const val NO_LYRICS_LYRIC_BEHAVIOR_KEEP = 0
     const val NO_LYRICS_LYRIC_BEHAVIOR_MUSIC_INFO = 1
@@ -696,12 +698,8 @@ object RootConstants {
     const val ISLAND_MUSIC_WAVE_STYLE_DEFAULT = 0
     const val ISLAND_MUSIC_WAVE_STYLE_COVER_COLOR = 1
     const val ISLAND_MUSIC_WAVE_STYLE_COVER_GRADIENT = 2
-    const val DEFAULT_HOOK_ISLAND_MUSIC_WAVE_COLOR_STYLE =
-        ISLAND_MUSIC_WAVE_STYLE_DEFAULT
-    const val ISLAND_MUSIC_WAVE_MODE_DEFAULT = 0
-    const val ISLAND_MUSIC_WAVE_MODE_REALTIME_SPECTRUM = 1
-    const val ISLAND_MUSIC_WAVE_MODE_HIDDEN = 2
-    const val DEFAULT_HOOK_ISLAND_MUSIC_WAVE_MODE = ISLAND_MUSIC_WAVE_MODE_DEFAULT
+    const val ISLAND_MUSIC_WAVE_STYLE_HIDDEN = 3
+    const val DEFAULT_HOOK_ISLAND_MUSIC_WAVE_STYLE = ISLAND_MUSIC_WAVE_STYLE_DEFAULT
     const val DEFAULT_HOOK_ANIM_ENABLE = false
     const val DEFAULT_HOOK_ANIM_ID = "default"
     const val DEFAULT_HOOK_ANIM_SPEED_RATE = 100
@@ -774,7 +772,7 @@ object RootConstants {
     const val DEFAULT_HOOK_AMLL_TTML_PLATFORM_PROBE = true
     const val DEFAULT_HOOK_AMLL_TTML_API_BASE_URL = "https://api.amll.dev/"
     const val DEFAULT_HOOK_AMLL_TTML_DUET_PERFORMANCE = true
-    const val DEFAULT_HOOK_AMLL_TTML_SHOW_AUTHOR = false
+    const val DEFAULT_HOOK_AMLL_TTML_SHOW_AUTHOR = true
     const val TEXT_COLOR_STYLE_DEFAULT = 0
     const val TEXT_COLOR_STYLE_COVER_COLOR = 1
     const val TEXT_COLOR_STYLE_COVER_GRADIENT = 2

@@ -12,7 +12,7 @@ import com.lidesheng.hyperlyric.common.LyricTypePreference
 import com.lidesheng.hyperlyric.common.LyricTextColorStylePolicy
 import com.lidesheng.hyperlyric.common.RootConstants
 import com.lidesheng.hyperlyric.common.StatusBarLyricPreferences
-import com.lidesheng.hyperlyric.root.HookEntry
+import com.lidesheng.hyperlyric.hook.HookEntry
 import com.lidesheng.hyperlyric.root.LyriconDataBridge
 import com.lidesheng.hyperlyric.root.island.hooks.StatusBarLyricMediaIslandCoordinator
 import com.lidesheng.hyperlyric.root.utils.HookLogger
@@ -26,6 +26,9 @@ internal object StatusBarLyricRenderer {
     private val preferenceRefresh = Runnable { renderLyricLine(force = true) }
     private var clockTemporarilyRevealed = false
     private var lyricTemporarilyHidden = false
+    private var lyricPersistentlyHidden = false
+    private val isLyricHidden: Boolean
+        get() = lyricTemporarilyHidden || lyricPersistentlyHidden
     private val playbackStateLock = Any()
     private var lastPlaybackStateIsPlaying = false
     private val restoreClockHideRunnable = Runnable {
@@ -78,7 +81,7 @@ internal object StatusBarLyricRenderer {
             refreshNotificationIconVisibility(prefs)
             refreshIslandSuppressionPolicy(prefs)
             StatusBarLyricHostRegistry.liveHosts().forEach { host ->
-                host.setLyricTemporarilyHidden(lyricTemporarilyHidden)
+                host.setLyricTemporarilyHidden(isLyricHidden)
                 host.render(prefs, force = force)
             }
             refreshClockVisibility(prefs)
@@ -180,12 +183,30 @@ internal object StatusBarLyricRenderer {
     fun toggleTemporaryLyricHide() {
         runOnMain {
             mainHandler.removeCallbacks(restoreTemporaryLyricHideRunnable)
-            lyricTemporarilyHidden = !lyricTemporarilyHidden
-            if (lyricTemporarilyHidden) {
+            if (isLyricHidden) {
+                lyricTemporarilyHidden = false
+                lyricPersistentlyHidden = false
+            } else {
+                lyricTemporarilyHidden = true
                 mainHandler.postDelayed(
                     restoreTemporaryLyricHideRunnable,
                     TEMPORARY_GESTURE_VISIBILITY_MS,
                 )
+            }
+            refreshTemporaryLyricVisibility()
+        }
+    }
+
+    /** Toggles lyric hide until triggered again or playback resumes after a pause. */
+    fun togglePersistentLyricHide() {
+        runOnMain {
+            mainHandler.removeCallbacks(restoreTemporaryLyricHideRunnable)
+            if (isLyricHidden) {
+                lyricTemporarilyHidden = false
+                lyricPersistentlyHidden = false
+            } else {
+                lyricTemporarilyHidden = false
+                lyricPersistentlyHidden = true
             }
             refreshTemporaryLyricVisibility()
         }
@@ -312,6 +333,31 @@ internal object StatusBarLyricRenderer {
         return adopted
     }
 
+    fun discoverAndAdoptExistingRoots(): Int {
+        check(Looper.myLooper() == Looper.getMainLooper()) {
+            "StatusBarLyricRenderer.discoverAndAdoptExistingRoots must run on the main thread"
+        }
+        val discovered = StatusBarLyricHostRegistry.discoverExistingRoots()
+        if (discovered.isEmpty()) {
+            HookLogger.w("StatusBarLyricRenderer", "兜底扫描未发现已存在的状态栏歌词宿主")
+            return 0
+        }
+        val adopted = adoptHotReloadRoots(discovered)
+        HookLogger.d(
+            "StatusBarLyricRenderer",
+            "兜底扫描状态栏歌词宿主完成: discovered=${discovered.size}, adopted=$adopted"
+        )
+        return adopted
+    }
+
+    fun discoverAndAdoptExistingRootsIfEmpty(): Int {
+        check(Looper.myLooper() == Looper.getMainLooper()) {
+            "StatusBarLyricRenderer.discoverAndAdoptExistingRootsIfEmpty must run on the main thread"
+        }
+        if (StatusBarLyricHostRegistry.liveHosts().isNotEmpty()) return 0
+        return discoverAndAdoptExistingRoots()
+    }
+
     fun cleanupForHotReload() {
         check(Looper.myLooper() == Looper.getMainLooper()) {
             "StatusBarLyricRenderer.cleanupForHotReload must run on the main thread"
@@ -355,7 +401,7 @@ internal object StatusBarLyricRenderer {
 
     internal fun shouldHideClockWhilePlaying(prefs: android.content.SharedPreferences): Boolean =
         isStatusBarPresentationAllowed(prefs) && LyriconDataBridge.isPlaybackActive() &&
-                LyriconDataBridge.sourceAvailable && !lyricTemporarilyHidden && !clockTemporarilyRevealed
+                LyriconDataBridge.sourceAvailable && !isLyricHidden && !clockTemporarilyRevealed
 
     private fun isKeyguardLocked(): Boolean =
         runCatching { keyguardManager?.isKeyguardLocked ?: keyguardLocked }
@@ -394,7 +440,7 @@ internal object StatusBarLyricRenderer {
         )) {
             RootConstants.STATUS_BAR_LYRIC_CLOCK_HIDE_WHILE_PLAYING -> shouldHideClockWhilePlaying(prefs)
             RootConstants.STATUS_BAR_LYRIC_CLOCK_HIDE_WHEN_ISLAND_PRESENT ->
-                isOwningStatusBarContent() && StatusBarLyricIslandRegionDispatcher.hasIsland()
+                isOwningStatusBarContent() && !isLyricHidden && StatusBarLyricIslandRegionDispatcher.hasIsland()
             else -> false
         }
     }
@@ -424,7 +470,7 @@ internal object StatusBarLyricRenderer {
             val active = enabled &&
                     LyriconDataBridge.isPlaybackActive() &&
                     isOwningStatusBarContent() &&
-                    !lyricTemporarilyHidden
+                    !isLyricHidden
             StatusBarLyricHostRegistry.liveHosts().forEach { host ->
                 host.setNotificationIconContainerHidden(active &&
                     behavior == RootConstants.STATUS_BAR_LYRIC_NOTIFICATION_ICON_HIDE_WHILE_PLAYING)
@@ -496,7 +542,7 @@ internal object StatusBarLyricRenderer {
     }
 
     private fun refreshTemporaryLyricVisibility() {
-        val hidden = lyricTemporarilyHidden
+        val hidden = isLyricHidden
         StatusBarLyricHostRegistry.liveHosts().forEach { host ->
             host.setLyricTemporarilyHidden(hidden)
         }
@@ -510,6 +556,7 @@ internal object StatusBarLyricRenderer {
         mainHandler.removeCallbacks(restoreTemporaryLyricHideRunnable)
         clockTemporarilyRevealed = false
         lyricTemporarilyHidden = false
+        lyricPersistentlyHidden = false
         resetPlaybackState()
         StatusBarLyricHostRegistry.liveHosts().forEach { host ->
             host.setLyricTemporarilyHidden(false)
@@ -520,6 +567,7 @@ internal object StatusBarLyricRenderer {
         runOnMain {
             mainHandler.removeCallbacks(restoreTemporaryLyricHideRunnable)
             lyricTemporarilyHidden = false
+            lyricPersistentlyHidden = false
         }
     }
 

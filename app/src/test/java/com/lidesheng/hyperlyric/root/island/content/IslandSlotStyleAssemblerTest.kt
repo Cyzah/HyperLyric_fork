@@ -7,6 +7,7 @@ import com.lidesheng.hyperlyric.common.RootConstants
 import com.lidesheng.hyperlyric.common.media.MediaMetadataHelper
 import com.lidesheng.hyperlyric.lyric.view.RichLyricLineView
 import com.lidesheng.hyperlyric.root.island.config.IslandSlotRuntimeConfig
+import com.lidesheng.hyperlyric.root.island.config.IslandSlotRuntimeConfigReader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,6 +58,8 @@ class IslandSlotStyleAssemblerTest {
         configure(IslandSlotRuntimeConfig.from(prefs))
         val initialTextSize = view.main.textSize
         prefs.edit().putInt(RootConstants.KEY_HOOK_TEXT_SIZE, 32).commit()
+        // HookPrefDispatcher invalidates the snapshot when preferences change in SystemUI.
+        IslandSlotRuntimeConfigReader.invalidateCache()
 
         configure(IslandSlotRuntimeConfig.from(prefs))
 

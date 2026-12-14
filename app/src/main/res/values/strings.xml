@@ -57,6 +57,9 @@
     <string name="title_settings_page">应用设置</string>
     <string name="back">返回</string>
     <string name="title_personalization">个性化设置</string>
+<string name="title_theme_settings">主题设置</string>
+<string name="title_theme_follow_system">跟随系统</string>
+<string name="title_theme_enable_monet">莫奈色</string>
     <string name="theme_system">跟随系统</string>
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
@@ -98,6 +101,11 @@
     <string name="option_lyric_type_status_bar">状态栏歌词</string>
     <string name="title_lyric_settings">歌词设置</string>
     <string name="title_lyric_source">歌词源</string>
+    <string name="disable_builtin_lyricon_central_title">禁用内置 Lyricon Central</string>
+    <string name="hot_reload_succeeded">系统界面已热重载</string>
+    <string name="hot_reload_unsupported">当前框架不支持热重载，请重启系统界面生效</string>
+    <string name="hot_reload_no_target">未检测到运行中的系统界面，请重启系统界面生效</string>
+    <string name="hot_reload_failed">系统界面热重载失败，请重启系统界面生效</string>
     <string name="title_status_bar">状态栏</string>
     <string name="title_status_bar_lyric_layout">布局</string>
     <string name="title_status_bar_lyric_insertion_order">插入位置</string>
@@ -153,6 +161,7 @@
     <string name="option_status_bar_lyric_gesture_open_media_app_freeform">小窗打开媒体应用</string>
     <string name="option_status_bar_lyric_gesture_open_miplay">打开小米妙播界面</string>
     <string name="option_status_bar_lyric_gesture_temporary_hide_lyric">临时隐藏歌词</string>
+    <string name="option_status_bar_lyric_gesture_hide_lyric">隐藏歌词</string>
     <string name="option_status_bar_lyric_gesture_previous_track">上一首</string>
     <string name="option_status_bar_lyric_gesture_next_track">下一首</string>
     <string name="lyric_source_lyricon">Lyricon</string>
@@ -575,9 +584,7 @@
     <string name="option_audio_cover_style_monochrome">单色图标</string>
     <string name="option_audio_cover_style_hidden">隐藏封面</string>
     <string name="title_audio_rhythm">音乐律动</string>
-    <string name="title_audio_rhythm_color">音乐律动颜色</string>
     <string name="option_audio_rhythm_default">默认</string>
-    <string name="option_audio_rhythm_spectrum">实时频谱</string>
     <string name="option_audio_rhythm_cover_color">封面色</string>
     <string name="option_audio_rhythm_cover_gradient">封面渐变色</string>
     <string name="option_island_component_hidden">隐藏</string>
@@ -628,16 +635,17 @@
     <string name="summary_help_dynamic_island_step_background">2、如果 HyperLyric 被限制后台运行，请授予自启动或后台运行权限</string>
 
     <!-- Super Island Help -->
-    <string name="summary_help_supported_devices">仅支持已安装 LSPosed v2.0+ 的 HyperOS 3 设备</string>
-    <string name="summary_help_prerequisites">① 在 LSPosed 中启用 HyperLyric，并在应用内启用“小米超级岛歌词”开关\n② 选择歌词源，安装并启用对应依赖\n③ 在 LSPosed 中勾选需要使用的音乐软件\n④ 按歌词源要求重启系统界面、手机或音乐软件</string>
+    <string name="summary_help_supported_devices">仅支持已安装 LSPosed v2.0+ 的小米设备</string>
+    <string name="summary_help_prerequisites">① 在 LSPosed 中启用 HyperLyric，并开启应用内歌词设置启用开关\n② 选择歌词源，安装并启用对应依赖\n③ 按歌词源模块要求在 LSPosed 中勾选对应的音乐软件\n④ 重启系统界面、手机或音乐软件使其生效</string>
     <string name="title_help_lyric_sources">歌词源</string>
-    <string name="summary_help_source_lyricon">HyperLyric 6.0 及之后的版本需要同时安装 Lyricon Central 和对应音乐软件的 LyricProvider。启用相关模块后，重启系统界面和音乐软件。如果没有歌词，先检查歌词提供器与音乐软件版本是否兼容，再确认是否完成重启。</string>
+    <string name="summary_help_source_lyricon">使用 Lyricon 需要安装对应音乐软件的 LyricProvider。启用相关模块后，重启系统界面和音乐软件。如果没有歌词请检查歌词提供器是否正确传递歌词。</string>
     <string name="summary_help_source_superlyric">只需要安装并启用 SuperLyric。首次注入后重启手机。如果没有歌词，先检查它是否向音乐软件传出了歌词，以及版本是否兼容。</string>
-    <string name="summary_help_source_lyricinfo">建议安装 LyricInfo 模块，将歌词写入系统 MediaSession 元数据；如果音乐软件自身能够输出歌词元数据，则可以不安装。</string>
+    <string name="summary_help_source_lyricinfo">安装以下任一模块即可，能够将歌词写入系统 MediaSession 元数据；如果音乐软件自身能够输出歌词元数据，则可以不安装。</string>
     <string name="tag_download_lyricon">下载 Lyricon Central</string>
     <string name="tag_download_providers">下载 LyricProvider</string>
     <string name="tag_download_superlyric">下载 SuperLyric</string>
     <string name="tag_download_lyricinfo">下载 LyricInfo</string>
+    <string name="tag_download_coloros_live_lyrics">下载 ColorOS Live Lyrics Providers</string>
 
     <!-- Migration Dialog -->
     <string name="migration_dialog_title">版本更新提醒</string>
@@ -718,7 +726,7 @@
     <string name="setup_download_superlyric_summary">请前往 GitHub 下载安装并启用模块</string>
     <string name="setup_no_dependency">建议安装 LyricInfo</string>
     <string name="setup_no_dependency_summary">主流音乐软件通常不会输出歌词元数据；只有软件自身支持时，才可以不安装</string>
-    <string name="setup_completion_lyricon">请前往 LSPosed 启用 HyperLyric、Lyricon Central 和 LyricProvider 模块，重启系统界面和音乐软件后即可使用</string>
+    <string name="setup_completion_lyricon">请前往 LSPosed 启用 HyperLyric 和 LyricProvider 模块，重启系统界面和音乐软件后即可使用</string>
     <string name="setup_completion_superlyric">请前往 LSPosed 启用 SuperLyric 模块，重启手机后即可使用</string>
     <string name="setup_completion_lyricinfo">建议在 LSPosed 中启用 LyricInfo 并勾选音乐软件，重启音乐软件后即可使用；如果软件自身支持歌词元数据，可跳过 LyricInfo</string>
     <string name="no_lyric_data">歌词源无数据</string>
@@ -732,6 +740,9 @@
     <string name="title_lyric_enhancement_basic_settings">基础设置</string>
     <string name="title_lyric_enhancement_advanced_settings">高级设置</string>
     <string name="title_lyric_enhancement_cache">缓存</string>
+<string name="label_lyric_enhancement_cache_count">已缓存歌曲</string>
+<string name="label_lyric_enhancement_cache_size">占用空间</string>
+<string name="unit_lyric_enhancement_cache_songs">%1$d 首</string>
     <string name="title_lyric_enhancement_cache_manage">管理缓存</string>
     <string name="summary_lyric_enhancement_cache_manage">查看并删除单首歌曲的缓存</string>
     <string name="toast_lyric_enhancement_cache_failed">缓存清除失败</string>

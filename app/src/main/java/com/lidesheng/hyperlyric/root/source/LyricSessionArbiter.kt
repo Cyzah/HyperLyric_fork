@@ -1,13 +1,19 @@
 package com.lidesheng.hyperlyric.root.source
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
 import com.lidesheng.hyperlyric.common.media.MediaMetadataHelper
 import com.lidesheng.hyperlyric.common.media.MediaIdentity
 import com.lidesheng.hyperlyric.lyric.model.LyricMediaMetadata
@@ -24,11 +30,20 @@ internal class LyricSessionArbiter(
     private val sourceTracksMediaChanges: Boolean = false,
     private val onOwnerRemoved: (Any) -> Unit = {}
 ) {
+    private val appContext = context.applicationContext ?: context
     private val manager = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
+    private val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
     private val handler = Handler(Looper.getMainLooper())
     // Exact tokens and unbound publisher keys share one chronology.
     private val order = LyricPlaybackOrder<Any>()
-    private data class Session(val controller: MediaController, val callback: MediaController.Callback)
+    private class Session(
+        val controller: MediaController,
+        val callback: MediaController.Callback,
+        var cachedState: PlaybackState?,
+        var lastSyncUptimeMs: Long,
+        var consecutiveFailures: Int = 0,
+        var nextRetryUptimeMs: Long = 0L
+    )
     private val sessions = LinkedHashMap<MediaSession.Token, Session>()
     private val destroyedTokens = HashSet<MediaSession.Token>()
     private val slots = LinkedHashMap<Any, Slot>()
@@ -36,16 +51,109 @@ internal class LyricSessionArbiter(
     private var selected: Slot? = null
     private var sampling: Slot? = null
     @Volatile private var closed = false
+    @Volatile private var screenInteractive: Boolean = powerManager?.isInteractive ?: true
     private var listenerRegistered = false
+    private var screenReceiverRegistered = false
     private val listener = MediaSessionManager.OnActiveSessionsChangedListener { syncSessions(it.orEmpty()) }
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(ctx: Context?, intent: Intent?) {
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> onScreenInteractiveChanged(false)
+                Intent.ACTION_SCREEN_ON -> onScreenInteractiveChanged(true)
+            }
+        }
+    }
+
+    private companion object {
+        private const val STATE_RESYNC_INTERVAL_MS = 2000L
+        private const val BINDER_RETRY_BASE_MS = 500L
+        private const val BINDER_RETRY_MAX_MS = 5000L
+        private const val MAX_TRANSIENT_BINDER_FAILURES = 4
+    }
 
     fun start() {
         execute {
+            screenInteractive = powerManager?.isInteractive ?: true
+            registerScreenReceiver()
             runCatching {
                 manager.addOnActiveSessionsChangedListener(listener, null, handler)
                 listenerRegistered = true
                 syncSessions(manager.getActiveSessions(null))
             }.onFailure { HookLogger.w("LyricSessionArbiter", "媒体会话监听失败", it) }
+        }
+    }
+
+    private fun registerScreenReceiver() {
+        if (screenReceiverRegistered) return
+        runCatching {
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                appContext.registerReceiver(screenReceiver, filter, null, handler, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                appContext.registerReceiver(screenReceiver, filter, null, handler)
+            }
+            screenReceiverRegistered = true
+        }.onFailure { HookLogger.w("LyricSessionArbiter", "屏幕亮灭广播注册失败", it) }
+    }
+
+    private fun onScreenInteractiveChanged(interactive: Boolean) = execute {
+        if (screenInteractive == interactive) return@execute
+        screenInteractive = interactive
+        if (!interactive) {
+            handler.removeCallbacks(sample)
+            sampling = null
+            return@execute
+        }
+        val winner = selected
+        if (winner != null) {
+            val freshState = winner.token?.let { resolvePlaybackState(it, forceRefresh = true) }
+            if (winner.token != null) {
+                order.update(winner.token!!, LyricPlaybackState.isActive(freshState))
+            }
+            reconcile()
+            if (selected === winner) {
+                publishPosition(winner, freshState, usePreloaded = true)
+            }
+        } else {
+            reconcile()
+        }
+    }
+
+    private fun canReuseCachedState(state: PlaybackState): Boolean =
+        state.state != PlaybackState.STATE_FAST_FORWARDING &&
+            state.state != PlaybackState.STATE_REWINDING
+
+    private fun resolvePlaybackState(token: MediaSession.Token, forceRefresh: Boolean = false): PlaybackState? {
+        val session = sessions[token] ?: return null
+        val now = SystemClock.uptimeMillis()
+        val cached = session.cachedState
+        if (!forceRefresh) {
+            if (now < session.nextRetryUptimeMs) {
+                return cached
+            }
+            if (cached != null && canReuseCachedState(cached) && (now - session.lastSyncUptimeMs) < STATE_RESYNC_INTERVAL_MS) {
+                return cached
+            }
+        }
+        return try {
+            val fresh = session.controller.playbackState
+            session.cachedState = fresh
+            session.lastSyncUptimeMs = now
+            session.consecutiveFailures = 0
+            session.nextRetryUptimeMs = 0L
+            fresh
+        } catch (e: Exception) {
+            session.consecutiveFailures += 1
+            val shift = (session.consecutiveFailures - 1).coerceAtMost(4)
+            val backoffMs = (BINDER_RETRY_BASE_MS shl shift).coerceAtMost(BINDER_RETRY_MAX_MS)
+            session.nextRetryUptimeMs = now + backoffMs
+            if (session.consecutiveFailures == 1) {
+                HookLogger.w("LyricSessionArbiter", "媒体会话状态读取异常，进入退避重试", e)
+            }
+            session.cachedState
         }
     }
 
@@ -93,7 +201,7 @@ internal class LyricSessionArbiter(
     /** Current unadjusted position of this publisher. Call within execute/update on main. */
     fun currentPosition(key: Any): Long {
         val slot = slots[key] ?: return -1L
-        val state = slot.token?.let { sessions[it]?.controller?.playbackState }
+        val state = slot.token?.let { resolvePlaybackState(it) }
         return if (state != null) MediaMetadataHelper.estimatePlaybackPosition(state) else slot.position
     }
 
@@ -123,6 +231,10 @@ internal class LyricSessionArbiter(
         val cleanup = {
             handler.removeCallbacks(sample)
             sampling = null
+            if (screenReceiverRegistered) {
+                runCatching { appContext.unregisterReceiver(screenReceiver) }
+                screenReceiverRegistered = false
+            }
             if (listenerRegistered) runCatching { manager.removeOnActiveSessionsChangedListener(listener) }
             sessions.values.forEach { runCatching { it.controller.unregisterCallback(it.callback) } }
             sessions.clear()
@@ -149,7 +261,12 @@ internal class LyricSessionArbiter(
             if (token !in sessions) {
                 val callback = object : MediaController.Callback() {
                     override fun onPlaybackStateChanged(state: PlaybackState?) {
-                        if (closed || sessions[token]?.controller !== controller) return
+                        val session = sessions[token]
+                        if (closed || session?.controller !== controller) return
+                        session.cachedState = state
+                        session.lastSyncUptimeMs = SystemClock.uptimeMillis()
+                        session.consecutiveFailures = 0
+                        session.nextRetryUptimeMs = 0L
                         order.update(token, LyricPlaybackState.isActive(state))
                         // A playback transition may make a previously ambiguous package bindable.
                         val packageSlots = slots.values.filter { it.packageName == controller.packageName }
@@ -180,7 +297,7 @@ internal class LyricSessionArbiter(
                 }
                 runCatching {
                     controller.registerCallback(callback, handler)
-                    sessions[token] = Session(controller, callback)
+                    sessions[token] = Session(controller, callback, controller.playbackState, SystemClock.uptimeMillis())
                 }.onFailure { HookLogger.w("LyricSessionArbiter", "媒体会话回调注册失败", it) }
             }
         }
@@ -241,7 +358,7 @@ internal class LyricSessionArbiter(
     }
 
     private fun isPlaying(slot: Slot): Boolean = slot.token?.let {
-        LyricPlaybackState.isAdvancing(sessions[it]?.controller?.playbackState)
+        LyricPlaybackState.isAdvancing(resolvePlaybackState(it))
     } ?: slot.playing
 
     /** Choose whose source snapshot to publish. Renderers decide whether to display it. */
@@ -294,7 +411,11 @@ internal class LyricSessionArbiter(
             if (switched || winner.positionDirty || winner.playbackDirty) publishPosition(winner)
             winner.clearChanges()
         }
-        val sampleOwner = winner?.takeIf { isPlaying(it) && it.token != null }
+        updateSampling(winner)
+    }
+
+    private fun updateSampling(winner: Slot?) {
+        val sampleOwner = if (screenInteractive) winner?.takeIf { isPlaying(it) && it.token != null } else null
         if (sampling !== sampleOwner) {
             handler.removeCallbacks(sample)
             sampling = sampleOwner
@@ -302,8 +423,13 @@ internal class LyricSessionArbiter(
         }
     }
 
-    private fun publishPosition(slot: Slot) {
-        val state = slot.token?.let { sessions[it]?.controller?.playbackState }
+    private fun publishPosition(
+        slot: Slot,
+        preloadedState: PlaybackState? = null,
+        usePreloaded: Boolean = false
+    ) {
+        if (!screenInteractive) return
+        val state = if (usePreloaded) preloadedState else (preloadedState ?: slot.token?.let { resolvePlaybackState(it) })
         val position = if (state != null) MediaMetadataHelper.estimatePlaybackPosition(state) else slot.position
         if (position >= 0L) downstream.onPositionChanged(
             (position - slot.delayMs).coerceAtLeast(0L), state?.playbackSpeed ?: slot.speed
@@ -312,18 +438,35 @@ internal class LyricSessionArbiter(
 
     private val sample = object : Runnable {
         override fun run() {
-            if (closed) return
+            if (closed || !screenInteractive) {
+                sampling = null
+                return
+            }
             val slot = selected ?: return
             if (slot !== sampling) return
+            val token = slot.token
+            val state = token?.let { resolvePlaybackState(it) }
             try {
-                publishPosition(slot)
+                publishPosition(slot, preloadedState = state, usePreloaded = true)
             } catch (e: Exception) {
                 HookLogger.w("LyricSessionArbiter", "选中会话位置采样失败", e)
                 sampling = null
                 return
             }
-            if (isPlaying(slot)) handler.postDelayed(this, sampleIntervalMs)
-            else sampling = null
+            val session = token?.let { sessions[it] }
+            val stillPlaying = if (token != null) LyricPlaybackState.isAdvancing(state) else slot.playing
+            val retryTransientFailure = token != null && session != null &&
+                session.consecutiveFailures in 1..MAX_TRANSIENT_BINDER_FAILURES
+            if ((stillPlaying || retryTransientFailure) && screenInteractive) {
+                val nextDelayMs = if (retryTransientFailure && !stillPlaying) {
+                    (session.nextRetryUptimeMs - SystemClock.uptimeMillis()).coerceAtLeast(sampleIntervalMs)
+                } else {
+                    sampleIntervalMs
+                }
+                handler.postDelayed(this, nextDelayMs)
+            } else {
+                sampling = null
+            }
         }
     }
 
