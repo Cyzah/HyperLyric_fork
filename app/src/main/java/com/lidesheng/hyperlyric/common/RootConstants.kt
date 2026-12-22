@@ -45,6 +45,8 @@ object RootConstants {
         "key_hook_status_bar_lyric_swipe_left_action"
     const val KEY_HOOK_STATUS_BAR_LYRIC_SWIPE_RIGHT_ACTION =
         "key_hook_status_bar_lyric_swipe_right_action"
+    const val KEY_HOOK_STATUS_BAR_LYRIC_GESTURE_ENABLED =
+        "key_hook_status_bar_lyric_gesture_enabled"
     const val KEY_HOOK_STATUS_BAR_LYRIC_GESTURE_HAPTIC_FEEDBACK =
         "key_hook_status_bar_lyric_gesture_haptic_feedback"
     const val KEY_HOOK_LYRIC_MODE = "key_hook_lyric_mode"
@@ -81,6 +83,8 @@ object RootConstants {
     const val KEY_HOOK_ISLAND_MODIFICATION_SCOPE = "key_hook_island_modification_scope"
     const val KEY_HOOK_NOTIFICATION_MEDIA_AMBIENT_FLOW_MODE =
         "key_hook_notification_media_ambient_flow_mode"
+    const val KEY_HOOK_NOTIFICATION_MEDIA_REMOVE_AMBIENT_FLOW_ON_PAUSE =
+        "key_hook_notification_media_remove_ambient_flow_on_pause"
     const val KEY_HOOK_CONTROL_CENTER_MEDIA_SQUARE_COVER =
         "key_hook_control_center_media_square_cover"
     const val DEFAULT_HOOK_CONTROL_CENTER_MEDIA_SQUARE_COVER = false
@@ -109,6 +113,8 @@ object RootConstants {
         "key_hook_island_media_card_switcher_max_count"
     const val KEY_HOOK_ISLAND_EXPANDED_MEDIA_AMBIENT_FLOW_MODE =
         "key_hook_island_expanded_media_ambient_flow_mode"
+    const val KEY_HOOK_ISLAND_EXPANDED_MEDIA_REMOVE_AMBIENT_FLOW_ON_PAUSE =
+        "key_hook_island_expanded_media_remove_ambient_flow_on_pause"
     const val KEY_HOOK_ISLAND_EXPANDED_MEDIA_LAYOUT_STYLE =
         "key_hook_island_expanded_media_layout_style"
     const val KEY_HOOK_NOTIFICATION_MEDIA_CARD_THEME =
@@ -249,6 +255,8 @@ object RootConstants {
     const val KEY_HOOK_NO_LYRICS_LYRIC_BEHAVIOR = "key_hook_no_lyrics_lyric_behavior"
     const val KEY_HOOK_TAIL_TIMEOUT_BEHAVIOR = "key_hook_tail_timeout_behavior"
     const val KEY_HOOK_TAIL_TIMEOUT_DELAY_SECONDS = "key_hook_tail_timeout_delay_seconds"
+    const val KEY_HOOK_PLACEHOLDER_MIN_DURATION_SECONDS = "key_hook_placeholder_min_duration_seconds"
+    const val KEY_HOOK_LONG_INTERLUDE_MIN_GAP_SECONDS = "key_hook_long_interlude_min_gap_seconds"
     const val KEY_HOOK_ISLAND_MUSIC_WAVE_STYLE = "key_hook_island_music_wave_style"
 
     // ================= ANIMATION & MARQUEE KEYS =================
@@ -305,13 +313,30 @@ object RootConstants {
     const val KEY_HOOK_AMLL_TTML_API_BASE_URL = "key_hook_amll_ttml_api_base_url"
     const val KEY_HOOK_AMLL_TTML_DUET_PERFORMANCE = "key_hook_amll_ttml_duet_performance"
     const val KEY_HOOK_AMLL_TTML_SHOW_AUTHOR = "key_hook_amll_ttml_show_author"
+    const val KEY_HOOK_AMLL_TTML_CACHE_MAX_ENTRIES = "key_hook_amll_ttml_cache_max_entries"
+    const val KEY_HOOK_AI_TRANS_CACHE_MAX_ENTRIES = "key_hook_ai_trans_cache_max_entries"
 
     // ================= COLOR KEYS =================
     const val KEY_HOOK_TEXT_COLOR_STYLE = "key_hook_text_color_style"
-    const val KEY_HOOK_ISLAND_GLOW_EXTRACT_COLOR = "key_hook_island_glow_extract_color"
+    const val KEY_HOOK_ISLAND_ADAPTIVE_BG_TONE = "key_hook_island_adaptive_bg_tone"
+    const val KEY_HOOK_GEEK_SETTINGS_ACTIVE = "key_hook_geek_settings_active"
+    const val KEY_HOOK_PRIMARY_TEXT_OPACITY = "key_hook_primary_text_opacity"
+    const val KEY_HOOK_SECONDARY_TEXT_OPACITY = "key_hook_secondary_text_opacity"
+    const val KEY_HOOK_PRIMARY_TEXT_OPACITY_DARK_BG = "key_hook_primary_text_opacity_dark_bg"
+    const val KEY_HOOK_PRIMARY_TEXT_OPACITY_LIGHT_BG = "key_hook_primary_text_opacity_light_bg"
+    const val KEY_HOOK_SECONDARY_TEXT_OPACITY_DARK_BG = "key_hook_secondary_text_opacity_dark_bg"
+    const val KEY_HOOK_SECONDARY_TEXT_OPACITY_LIGHT_BG = "key_hook_secondary_text_opacity_light_bg"
+    const val KEY_HOOK_PRIMARY_TEXT_COLOR = "key_hook_primary_text_color"
+    const val KEY_HOOK_SECONDARY_TEXT_COLOR = "key_hook_secondary_text_color"
+    const val KEY_HOOK_PRIMARY_TEXT_COLOR_DARK_BG = "key_hook_primary_text_color_dark_bg"
+    const val KEY_HOOK_PRIMARY_TEXT_COLOR_LIGHT_BG = "key_hook_primary_text_color_light_bg"
+    const val KEY_HOOK_SECONDARY_TEXT_COLOR_DARK_BG = "key_hook_secondary_text_color_dark_bg"
+    const val KEY_HOOK_SECONDARY_TEXT_COLOR_LIGHT_BG = "key_hook_secondary_text_color_light_bg"
+    const val KEY_HOOK_PRIMARY_TEXT_COLOR_STYLE = "key_hook_primary_text_color_style"
+    const val KEY_HOOK_SECONDARY_TEXT_COLOR_STYLE = "key_hook_secondary_text_color_style"
+    const val KEY_HOOK_ISLAND_GLOW_COLOR_MODE = "key_hook_island_glow_color_mode"
     const val KEY_HOOK_ISLAND_PROGRESS_GLOW = "key_hook_island_progress_glow"
     const val KEY_HOOK_ISLAND_PROGRESS_STYLE = "key_hook_island_progress_style"
-    const val KEY_HOOK_ISLAND_PROGRESS_GRADIENT = "key_hook_island_progress_gradient"
 
     // ================= FONT KEYS =================
     const val KEY_HOOK_CUSTOM_FONT_PATH = "key_hook_custom_font_path"
@@ -398,7 +423,7 @@ object RootConstants {
     const val STATUS_BAR_LYRIC_GESTURE_ACTION_OPEN_MEDIA_APP = 3
     const val STATUS_BAR_LYRIC_GESTURE_ACTION_TEMPORARY_HIDE_LYRIC = 4
     const val STATUS_BAR_LYRIC_GESTURE_ACTION_OPEN_MEDIA_APP_FREEFORM = 5
-    const val STATUS_BAR_LYRIC_GESTURE_ACTION_OPEN_MIPLAY = 6
+    const val STATUS_BAR_LYRIC_GESTURE_ACTION_TOGGLE_CONTENT_MODE = 6
     const val STATUS_BAR_LYRIC_GESTURE_ACTION_HIDE_LYRIC = 7
     const val DEFAULT_HOOK_STATUS_BAR_LYRIC_DOUBLE_TAP_ACTION =
         STATUS_BAR_LYRIC_GESTURE_ACTION_NONE
@@ -411,6 +436,7 @@ object RootConstants {
         STATUS_BAR_LYRIC_GESTURE_SWIPE_NEXT
     const val DEFAULT_HOOK_STATUS_BAR_LYRIC_SWIPE_RIGHT_ACTION =
         STATUS_BAR_LYRIC_GESTURE_SWIPE_PREVIOUS
+    const val DEFAULT_HOOK_STATUS_BAR_LYRIC_GESTURE_ENABLED = true
     const val DEFAULT_HOOK_STATUS_BAR_LYRIC_GESTURE_HAPTIC_FEEDBACK = true
     const val STATUS_BAR_LYRIC_GESTURE_SWIPE_THRESHOLD_DP = 50
     const val ISLAND_ALBUM_COVER_STYLE_DEFAULT = 0
@@ -469,6 +495,7 @@ object RootConstants {
     const val NOTIFICATION_MEDIA_AMBIENT_FLOW_MODE_CUSTOM_FULL = 3
     const val DEFAULT_HOOK_NOTIFICATION_MEDIA_AMBIENT_FLOW_MODE =
         NOTIFICATION_MEDIA_AMBIENT_FLOW_MODE_DISABLED
+    const val DEFAULT_HOOK_NOTIFICATION_MEDIA_REMOVE_AMBIENT_FLOW_ON_PAUSE = false
     const val DEFAULT_HOOK_NOTIFICATION_MEDIA_CARD_SWITCHER_ENABLED = false
     const val NOTIFICATION_MEDIA_CARD_SWITCHER_MODE_SINGLE = 0
     const val NOTIFICATION_MEDIA_CARD_SWITCHER_MODE_MULTI = 1
@@ -496,6 +523,7 @@ object RootConstants {
     const val ISLAND_EXPANDED_MEDIA_AMBIENT_FLOW_MODE_CUSTOM_FULL = 3
     const val DEFAULT_HOOK_ISLAND_EXPANDED_MEDIA_AMBIENT_FLOW_MODE =
         ISLAND_EXPANDED_MEDIA_AMBIENT_FLOW_MODE_DEFAULT
+    const val DEFAULT_HOOK_ISLAND_EXPANDED_MEDIA_REMOVE_AMBIENT_FLOW_ON_PAUSE = false
     const val MEDIA_CARD_THEME_FOLLOW_SYSTEM = 0
     const val MEDIA_CARD_THEME_ALWAYS_LIGHT = 1
     const val MEDIA_CARD_THEME_ALWAYS_DARK = 2
@@ -695,6 +723,26 @@ object RootConstants {
             MAX_HOOK_TAIL_TIMEOUT_DELAY_SECONDS
         )
 
+    const val DEFAULT_HOOK_PLACEHOLDER_MIN_DURATION_SECONDS = 3
+    const val MIN_HOOK_PLACEHOLDER_MIN_DURATION_SECONDS = 0
+    const val MAX_HOOK_PLACEHOLDER_MIN_DURATION_SECONDS = 30
+
+    fun normalizePlaceholderMinDurationSeconds(value: Int): Int =
+        value.coerceIn(
+            MIN_HOOK_PLACEHOLDER_MIN_DURATION_SECONDS,
+            MAX_HOOK_PLACEHOLDER_MIN_DURATION_SECONDS
+        )
+
+    const val DEFAULT_HOOK_LONG_INTERLUDE_MIN_GAP_SECONDS = 4
+    const val MIN_HOOK_LONG_INTERLUDE_MIN_GAP_SECONDS = 1
+    const val MAX_HOOK_LONG_INTERLUDE_MIN_GAP_SECONDS = 30
+
+    fun normalizeLongInterludeMinGapSeconds(value: Int): Int =
+        value.coerceIn(
+            MIN_HOOK_LONG_INTERLUDE_MIN_GAP_SECONDS,
+            MAX_HOOK_LONG_INTERLUDE_MIN_GAP_SECONDS
+        )
+
     const val ISLAND_MUSIC_WAVE_STYLE_DEFAULT = 0
     const val ISLAND_MUSIC_WAVE_STYLE_COVER_COLOR = 1
     const val ISLAND_MUSIC_WAVE_STYLE_COVER_GRADIENT = 2
@@ -773,14 +821,43 @@ object RootConstants {
     const val DEFAULT_HOOK_AMLL_TTML_API_BASE_URL = "https://api.amll.dev/"
     const val DEFAULT_HOOK_AMLL_TTML_DUET_PERFORMANCE = true
     const val DEFAULT_HOOK_AMLL_TTML_SHOW_AUTHOR = true
+    const val DEFAULT_HOOK_LYRIC_ENHANCEMENT_CACHE_MAX_ENTRIES = 9_394
+    const val MIN_HOOK_LYRIC_ENHANCEMENT_CACHE_MAX_ENTRIES = 1
+    const val MAX_HOOK_LYRIC_ENHANCEMENT_CACHE_MAX_ENTRIES = 100_000
+
+    fun normalizeLyricEnhancementCacheMaxEntries(value: Int): Int = value.coerceIn(
+        MIN_HOOK_LYRIC_ENHANCEMENT_CACHE_MAX_ENTRIES,
+        MAX_HOOK_LYRIC_ENHANCEMENT_CACHE_MAX_ENTRIES
+    )
     const val TEXT_COLOR_STYLE_DEFAULT = 0
     const val TEXT_COLOR_STYLE_COVER_COLOR = 1
     const val TEXT_COLOR_STYLE_COVER_GRADIENT = 2
     const val TEXT_COLOR_STYLE_FOLLOW_STATUS_BAR = 3
     const val DEFAULT_HOOK_TEXT_COLOR_STYLE = TEXT_COLOR_STYLE_DEFAULT
-    const val DEFAULT_HOOK_ISLAND_GLOW_EXTRACT_COLOR = false
+    const val DEFAULT_HOOK_ISLAND_ADAPTIVE_BG_TONE = false
+    const val DEFAULT_HOOK_GEEK_SETTINGS_ACTIVE = true
+    const val LINE_TEXT_COLOR_STYLE_DEFAULT = 0
+    const val LINE_TEXT_COLOR_STYLE_COVER_COLOR = 1
+    const val LINE_TEXT_COLOR_STYLE_COVER_GRADIENT = 2
+    const val LINE_TEXT_COLOR_STYLE_CUSTOM = 3
+    const val DEFAULT_HOOK_LINE_TEXT_COLOR_STYLE = LINE_TEXT_COLOR_STYLE_DEFAULT
+    const val MIN_HOOK_TEXT_OPACITY = 0f
+    const val MAX_HOOK_TEXT_OPACITY = 1f
+    const val DEFAULT_HOOK_PRIMARY_TEXT_OPACITY = 1f
+    const val DEFAULT_HOOK_SECONDARY_TEXT_OPACITY = 1f
+    /** 0 表示未自定义，仅用于兼容旧单色偏好键。 */
+    const val DEFAULT_HOOK_PRIMARY_TEXT_COLOR = 0
+    /** 0 表示未自定义，仅用于兼容旧单色偏好键。 */
+    const val DEFAULT_HOOK_SECONDARY_TEXT_COLOR = 0
+    /** 深色背景自定义文字默认色：纯白 #FFFFFF。 */
+    const val DEFAULT_HOOK_TEXT_COLOR_DARK_BG = 0xFFFFFFFF.toInt()
+    /** 浅色背景自定义文字默认色：纯黑 #000000。 */
+    const val DEFAULT_HOOK_TEXT_COLOR_LIGHT_BG = 0xFF000000.toInt()
+    const val ISLAND_GLOW_COLOR_MODE_DEFAULT = 0
+    const val ISLAND_GLOW_COLOR_MODE_COVER = 1
+    const val ISLAND_GLOW_COLOR_MODE_COVER_GRADIENT = 2
+    const val DEFAULT_HOOK_ISLAND_GLOW_COLOR_MODE = ISLAND_GLOW_COLOR_MODE_DEFAULT
     const val DEFAULT_HOOK_ISLAND_PROGRESS_GLOW = false
-    const val DEFAULT_HOOK_ISLAND_PROGRESS_GRADIENT = false
     const val ISLAND_PROGRESS_STYLE_TOP_CLOCKWISE = 0
     const val ISLAND_PROGRESS_STYLE_RIGHT_CLOCKWISE = 1
     const val ISLAND_PROGRESS_STYLE_BOTTOM_CLOCKWISE = 2
@@ -795,11 +872,11 @@ object RootConstants {
     const val DEFAULT_HOOK_WORD_MOTION_LATIN_BY_CHARACTER = false
     const val DEFAULT_HOOK_WORD_MOTION_LATIN_LIFT = 0.12f
     const val DEFAULT_HOOK_WORD_MOTION_LATIN_WAVE = 0.8f
-    /** 未演唱歌词的不透明度：0 为全透明，1 为与已演唱歌词一致。 */
+    /** 未演唱歌词的不透明度：0.00 为完全透明，1.00 为与已演唱歌词一致。 */
     const val MIN_HOOK_WORD_HIGHLIGHT_UNSUNG_OPACITY = 0f
     const val MAX_HOOK_WORD_HIGHLIGHT_UNSUNG_OPACITY = 1f
     const val DEFAULT_HOOK_WORD_HIGHLIGHT_UNSUNG_OPACITY = 0.50f
-    /** 已演唱歌词的不透明度：0 为完全透明，1 为完全不透明。 */
+    /** 已演唱歌词的不透明度：0.00 为完全透明，1.00 为完全不透明。 */
     const val MIN_HOOK_WORD_HIGHLIGHT_SUNG_OPACITY = 0f
     const val MAX_HOOK_WORD_HIGHLIGHT_SUNG_OPACITY = 1f
     const val DEFAULT_HOOK_WORD_HIGHLIGHT_SUNG_OPACITY = 1f

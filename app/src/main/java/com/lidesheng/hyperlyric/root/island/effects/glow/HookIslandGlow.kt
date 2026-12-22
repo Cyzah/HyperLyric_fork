@@ -175,10 +175,10 @@ object HookIslandGlow {
                 }
                 return@runCatching null
             }
-            if (!sharedPrefs.getBoolean(
-                    RootConstants.KEY_HOOK_ISLAND_GLOW_EXTRACT_COLOR,
-                    RootConstants.DEFAULT_HOOK_ISLAND_GLOW_EXTRACT_COLOR
-                )
+            if (sharedPrefs.getInt(
+                    RootConstants.KEY_HOOK_ISLAND_GLOW_COLOR_MODE,
+                    RootConstants.DEFAULT_HOOK_ISLAND_GLOW_COLOR_MODE
+                ) == RootConstants.ISLAND_GLOW_COLOR_MODE_DEFAULT
             ) {
                 HookLogger.dState(
                     stateId = "HookIslandGlow.prepare",
@@ -408,10 +408,10 @@ object HookIslandGlow {
     private fun publishNativeArtwork(replay: NativeReplay, track: NativeTrack) {
         val sharedPrefs = prefs ?: return
         if (!sharedPrefs.getBoolean(RootConstants.KEY_HOOK_ENABLE, RootConstants.DEFAULT_HOOK_ENABLE) ||
-            !sharedPrefs.getBoolean(
-                RootConstants.KEY_HOOK_ISLAND_GLOW_EXTRACT_COLOR,
-                RootConstants.DEFAULT_HOOK_ISLAND_GLOW_EXTRACT_COLOR,
-            ) || IslandModificationTargetPolicy.currentScope(sharedPrefs) !=
+            sharedPrefs.getInt(
+                RootConstants.KEY_HOOK_ISLAND_GLOW_COLOR_MODE,
+                RootConstants.DEFAULT_HOOK_ISLAND_GLOW_COLOR_MODE,
+            ) == RootConstants.ISLAND_GLOW_COLOR_MODE_DEFAULT || IslandModificationTargetPolicy.currentScope(sharedPrefs) !=
                 IslandModificationTargetPolicy.Scope.ALL_MEDIA
         ) return
         val currentData = IslandProbeUtils.getCurrentIslandData(replay.view)
@@ -461,10 +461,10 @@ object HookIslandGlow {
     ) {
         if (IslandModificationTargetPolicy.currentScope(prefs) !=
             IslandModificationTargetPolicy.Scope.INJECTED_LYRIC ||
-            !prefs.getBoolean(
-                RootConstants.KEY_HOOK_ISLAND_GLOW_EXTRACT_COLOR,
-                RootConstants.DEFAULT_HOOK_ISLAND_GLOW_EXTRACT_COLOR
-            )
+            prefs.getInt(
+                RootConstants.KEY_HOOK_ISLAND_GLOW_COLOR_MODE,
+                RootConstants.DEFAULT_HOOK_ISLAND_GLOW_COLOR_MODE
+            ) == RootConstants.ISLAND_GLOW_COLOR_MODE_DEFAULT
         ) return
         val previous = refreshingArtwork
         refreshingArtwork = mediaInfo
@@ -480,10 +480,10 @@ object HookIslandGlow {
         sharedPrefs: SharedPreferences,
         forceRefresh: Boolean = false
     ) {
-        val enabled = sharedPrefs.getBoolean(
-            RootConstants.KEY_HOOK_ISLAND_GLOW_EXTRACT_COLOR,
-            RootConstants.DEFAULT_HOOK_ISLAND_GLOW_EXTRACT_COLOR
-        )
+        val enabled = sharedPrefs.getInt(
+            RootConstants.KEY_HOOK_ISLAND_GLOW_COLOR_MODE,
+            RootConstants.DEFAULT_HOOK_ISLAND_GLOW_COLOR_MODE
+        ) != RootConstants.ISLAND_GLOW_COLOR_MODE_DEFAULT
         if (!enabled) {
             if (contentView != null) synchronized(nativeArtworkByView) {
                 nativeArtworkByView.remove(contentView)

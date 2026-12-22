@@ -302,6 +302,7 @@ internal object IslandContentUpdateCoordinator {
             // weight changes during a full island refresh.
             playbackActive = playbackActive,
             mediaInfo = mediaInfo,
+            coverPaletteBackgroundIsDark = config.effectiveBackgroundIsDark,
             onLineWillApply = IslandDynamicWidthCoordinator.lyricWidthPreflight(view, tag, config),
             onLineApplied = {
                 IslandDynamicWidthCoordinator.clearPreflight(view, tag)
@@ -348,7 +349,8 @@ internal object IslandContentUpdateCoordinator {
             prefs = prefs,
             config = config,
             mode = mode,
-            mediaInfo = mediaInfo
+            mediaInfo = mediaInfo,
+            coverPaletteBackgroundIsDark = config.effectiveBackgroundIsDark
         )
         if (styleChanged) IslandDynamicWidthCoordinator.requestRefresh(view)
     }
@@ -362,17 +364,33 @@ internal object IslandContentUpdateCoordinator {
         mediaInfo: MediaMetadataHelper.MediaInfo,
         prefs: SharedPreferences
     ) {
+        val primaryLineColorStyle = LyricTextColorStylePolicy.readLineStyle(
+            prefs,
+            RootConstants.KEY_HOOK_PRIMARY_TEXT_COLOR_STYLE,
+            RootConstants.KEY_HOOK_PRIMARY_TEXT_COLOR,
+            RootConstants.KEY_HOOK_PRIMARY_TEXT_COLOR_DARK_BG,
+            RootConstants.KEY_HOOK_PRIMARY_TEXT_COLOR_LIGHT_BG
+        )
+        val secondaryLineColorStyle = LyricTextColorStylePolicy.readLineStyle(
+            prefs,
+            RootConstants.KEY_HOOK_SECONDARY_TEXT_COLOR_STYLE,
+            RootConstants.KEY_HOOK_SECONDARY_TEXT_COLOR,
+            RootConstants.KEY_HOOK_SECONDARY_TEXT_COLOR_DARK_BG,
+            RootConstants.KEY_HOOK_SECONDARY_TEXT_COLOR_LIGHT_BG
+        )
         val usesCoverPalette =
             LyricTextColorStylePolicy.usesCoverColor(
                 LyricTextColorStylePolicy.read(prefs)
             ) ||
+                    LyricTextColorStylePolicy.lineStyleUsesCoverColor(primaryLineColorStyle) ||
+                    LyricTextColorStylePolicy.lineStyleUsesCoverColor(secondaryLineColorStyle) ||
                     SuperIslandContentStylePolicy.usesMusicWaveCoverColor(
                         SuperIslandContentStylePolicy.readMusicWaveStyle(prefs)
                     ) ||
-                    prefs.getBoolean(
-                        RootConstants.KEY_HOOK_ISLAND_GLOW_EXTRACT_COLOR,
-                        RootConstants.DEFAULT_HOOK_ISLAND_GLOW_EXTRACT_COLOR
-                    )
+                    prefs.getInt(
+                        RootConstants.KEY_HOOK_ISLAND_GLOW_COLOR_MODE,
+                        RootConstants.DEFAULT_HOOK_ISLAND_GLOW_COLOR_MODE
+                    ) != RootConstants.ISLAND_GLOW_COLOR_MODE_DEFAULT
         if (!usesCoverPalette) return
 
         val colorSession = CoverColorHelper.currentSession(mediaInfo) ?: return

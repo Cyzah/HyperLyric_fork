@@ -1,11 +1,14 @@
 package com.lidesheng.hyperlyric.root.utils
 
 import android.content.SharedPreferences
-import android.graphics.Color
+import android.content.res.Resources
+import android.util.TypedValue
+import com.lidesheng.hyperlyric.common.GeekModePolicy
 import com.lidesheng.hyperlyric.common.RootConstants
-import com.lidesheng.hyperlyric.common.LyricTextColorStylePolicy
 import com.lidesheng.hyperlyric.common.SyllablePreferencePolicy
-import com.lidesheng.hyperlyric.common.WordHighlightPreferencePolicy
+import com.lidesheng.hyperlyric.common.color.LyricColorResolver
+import com.lidesheng.hyperlyric.common.color.LyricColorSettings
+import com.lidesheng.hyperlyric.common.color.ResolvedLyricColors
 import com.lidesheng.hyperlyric.common.getFloatCompat
 import com.lidesheng.hyperlyric.lyric.view.Highlight
 import com.lidesheng.hyperlyric.lyric.view.LyricViewStyle
@@ -21,21 +24,49 @@ import com.lidesheng.hyperlyric.lyric.view.line.WordRevealAnimation
  * 负责根据用户配置和歌曲信息（如封面）生成 RichLyricLineView 所需的样式对象
  */
 object LyricStyleHelper {
-    private const val COVER_BACKGROUND_ALPHA = 165
 
-    internal data class Colors(val primary: IntArray, val highlight: Highlight)
+    /**
+     * 解析歌词最终颜色与不透明度；供样式未变化、仅颜色变化时复用。
+     */
+    internal fun resolveColors(
+        colorSettings: LyricColorSettings,
+        secondaryVisible: Boolean,
+        colorSession: CoverColorHelper.ColorSession?,
+        artworkRequest: CoverColorHelper.ArtworkRequest?,
+        textColorOverride: Int?,
+        coverPaletteBackgroundIsDark: Boolean,
+    ): ResolvedLyricColors {
+        return LyricColorResolver.resolve(
+            settings = colorSettings,
+            isDarkBackground = coverPaletteBackgroundIsDark,
+            secondaryVisible = secondaryVisible,
+            textColorOverride = textColorOverride,
+            coverPaletteProvider = { gradient ->
+                val palette = if (artworkRequest != null) {
+                    CoverColorHelper.getCachedColors(gradient, artworkRequest)
+                } else {
+                    colorSession?.let {
+                        CoverColorHelper.getCachedColors(gradient, it)
+                    }
+                }
+                if (coverPaletteBackgroundIsDark) palette?.second else palette?.first
+            },
+        )
+    }
 
     /**
      * 构建歌词样式对象
      */
-    internal fun buildStyle(
+    fun buildStyle(
         prefs: SharedPreferences,
-        primarySizePx: Float,
+        res: Resources,
         mode: Int,
-        colors: Colors,
+        colors: ResolvedLyricColors,
         lyricAlignmentOverride: Int? = null,
     ): LyricViewStyle {
         val syllableSettings = SyllablePreferencePolicy.read(prefs)
+        val fontSize =
+            prefs.getInt(RootConstants.KEY_HOOK_TEXT_SIZE, RootConstants.DEFAULT_HOOK_TEXT_SIZE)
         val font = FontHelper.loadFont(prefs)
 
         val textSizeRatio = getFloatCompat(
@@ -47,6 +78,11 @@ object LyricStyleHelper {
             prefs,
             RootConstants.KEY_HOOK_MULTI_LINE_SCALE,
             RootConstants.DEFAULT_HOOK_MULTI_LINE_SCALE
+        )
+        val primarySizePx = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_SP,
+            fontSize.toFloat(),
+            res.displayMetrics
         )
 
         // 内容类型、可见性和优先级由 LyricContentDisplayPolicy 解析后交给 View；无内容时
@@ -134,9 +170,25 @@ object LyricStyleHelper {
             true
         }
 
+        val geekActive = GeekModePolicy.isActive(prefs)
+        val resolvedPrimaryColors = colors.primary.colors
+        val resolvedPrimaryBgColors = colors.primary.bgColors
+        val resolvedPrimaryHlColors = colors.primary.hlColors
+        val resolvedPrimaryWordHighlight = WordHighlight(
+            unsungOpacity = colors.primaryWordHighlight.unsungOpacity,
+            sungOpacity = colors.primaryWordHighlight.sungOpacity,
+        )
+        val resolvedSecondaryColors = colors.secondaryColors
+        val resolvedSecondaryHighlight = colors.secondaryHighlight?.let {
+            Highlight(background = it.bgColors, foreground = it.hlColors)
+        }
+        val resolvedSecondaryWordHighlight = colors.secondaryWordHighlight?.let {
+            WordHighlight(unsungOpacity = it.unsungOpacity, sungOpacity = it.sungOpacity)
+        }
+
         return LyricViewStyle(
             primary = TextLook(
-                color = colors.primary,
+                color = resolvedPrimaryColors,
                 size = primarySizePx,
                 typeface = font.typeface,
                 fontVariationSettings = font.variationSettings,
@@ -144,12 +196,16 @@ object LyricStyleHelper {
                 relativeHighlight = syllableSettings.relativeHighlight,
             ),
             secondary = TextLook(
-                color = if (secondarySlotVisible) colors.primary else intArrayOf(Color.TRANSPARENT),
+                color = resolvedSecondaryColors,
                 size = if (secondarySlotVisible) primarySizePx * textSizeRatio else 0f,
                 typeface = font.typeface,
                 fontVariationSettings = font.variationSettings,
             ),
-            highlight = colors.highlight,
+            highlight = Highlight(
+                background = resolvedPrimaryBgColors,
+                foreground = resolvedPrimaryHlColors,
+            ),
+            secondaryHighlight = resolvedSecondaryHighlight,
             marquee = Marquee(
                 speed = if (isMarqueeEnabled) marqueeSpeed.toFloat() else 0f,
                 initialDelay = marqueeDelay,
@@ -186,88 +242,53 @@ object LyricStyleHelper {
                     RootConstants.KEY_HOOK_WORD_MOTION_ENABLED,
                     RootConstants.DEFAULT_HOOK_WORD_MOTION_ENABLED
                 ),
-                cjkLiftFactor = getFloatCompat(
-                    prefs,
-                    RootConstants.KEY_HOOK_WORD_MOTION_CJK_LIFT,
+                cjkLiftFactor = if (geekActive) {
+                    getFloatCompat(
+                        prefs,
+                        RootConstants.KEY_HOOK_WORD_MOTION_CJK_LIFT,
+                        RootConstants.DEFAULT_HOOK_WORD_MOTION_CJK_LIFT
+                    )
+                } else {
                     RootConstants.DEFAULT_HOOK_WORD_MOTION_CJK_LIFT
-                ),
-                cjkWaveFactor = getFloatCompat(
-                    prefs,
-                    RootConstants.KEY_HOOK_WORD_MOTION_CJK_WAVE,
+                },
+                cjkWaveFactor = if (geekActive) {
+                    getFloatCompat(
+                        prefs,
+                        RootConstants.KEY_HOOK_WORD_MOTION_CJK_WAVE,
+                        RootConstants.DEFAULT_HOOK_WORD_MOTION_CJK_WAVE
+                    )
+                } else {
                     RootConstants.DEFAULT_HOOK_WORD_MOTION_CJK_WAVE
-                ),
+                },
                 latinByCharacter = prefs.getBoolean(
                     RootConstants.KEY_HOOK_WORD_MOTION_LATIN_BY_CHARACTER,
                     RootConstants.DEFAULT_HOOK_WORD_MOTION_LATIN_BY_CHARACTER
                 ),
-                latinLiftFactor = getFloatCompat(
-                    prefs,
-                    RootConstants.KEY_HOOK_WORD_MOTION_LATIN_LIFT,
+                latinLiftFactor = if (geekActive) {
+                    getFloatCompat(
+                        prefs,
+                        RootConstants.KEY_HOOK_WORD_MOTION_LATIN_LIFT,
+                        RootConstants.DEFAULT_HOOK_WORD_MOTION_LATIN_LIFT
+                    )
+                } else {
                     RootConstants.DEFAULT_HOOK_WORD_MOTION_LATIN_LIFT
-                ),
-                latinWaveFactor = getFloatCompat(
-                    prefs,
-                    RootConstants.KEY_HOOK_WORD_MOTION_LATIN_WAVE,
+                },
+                latinWaveFactor = if (geekActive) {
+                    getFloatCompat(
+                        prefs,
+                        RootConstants.KEY_HOOK_WORD_MOTION_LATIN_WAVE,
+                        RootConstants.DEFAULT_HOOK_WORD_MOTION_LATIN_WAVE
+                    )
+                } else {
                     RootConstants.DEFAULT_HOOK_WORD_MOTION_LATIN_WAVE
-                ),
+                },
             ),
-            // 歌词不透明度（未演唱/已演唱）：先按偏好归一化，再交给 View 层渲染。
-            wordHighlight = WordHighlight(
-                unsungOpacity = WordHighlightPreferencePolicy.normalizeUnsungOpacity(
-                    getFloatCompat(
-                        prefs,
-                        RootConstants.KEY_HOOK_WORD_HIGHLIGHT_UNSUNG_OPACITY,
-                        RootConstants.DEFAULT_HOOK_WORD_HIGHLIGHT_UNSUNG_OPACITY
-                    )
-                ),
-                sungOpacity = WordHighlightPreferencePolicy.normalizeSungOpacity(
-                    getFloatCompat(
-                        prefs,
-                        RootConstants.KEY_HOOK_WORD_HIGHLIGHT_SUNG_OPACITY,
-                        RootConstants.DEFAULT_HOOK_WORD_HIGHLIGHT_SUNG_OPACITY
-                    )
-                )
-            ),
+            // 歌词不透明度（未演唱/已演唱）：先按偏好归一化，再叠加主/副行不透明度。
+            wordHighlight = resolvedPrimaryWordHighlight,
+            secondaryWordHighlight = resolvedSecondaryWordHighlight,
             placeholder = TitleSlot.NONE,
             centerIfPossible = centerIfPossible,
             rightIfPossible = rightIfPossible,
         )
     }
-
-    internal fun resolveColors(
-        textColorStyle: Int,
-        colorSession: CoverColorHelper.ColorSession?,
-        textColorOverride: Int?,
-        coverPaletteBackgroundIsDark: Boolean,
-    ): Colors {
-        if (textColorOverride != null) return solidColors(textColorOverride)
-        if (!LyricTextColorStylePolicy.usesCoverColor(textColorStyle)) {
-            return solidColors(Color.WHITE)
-        }
-
-        val useGradient = LyricTextColorStylePolicy.usesCoverGradient(textColorStyle)
-        val palette = colorSession?.let { CoverColorHelper.getCachedColors(useGradient, it) }
-        val coverColors = if (coverPaletteBackgroundIsDark) palette?.second else palette?.first
-        if (coverColors == null || coverColors.isEmpty()) {
-            return solidColors(if (coverPaletteBackgroundIsDark) Color.WHITE else Color.BLACK)
-        }
-        return Colors(
-            primary = coverColors,
-            highlight = Highlight(
-                background = IntArray(coverColors.size) { index ->
-                    withAlpha(coverColors[index], COVER_BACKGROUND_ALPHA)
-                },
-                foreground = coverColors,
-            ),
-        )
-    }
-
-    private fun solidColors(color: Int): Colors {
-        val foreground = intArrayOf(color)
-        return Colors(foreground, Highlight(intArrayOf(withAlpha(color, 128)), foreground))
-    }
-
-    private fun withAlpha(color: Int, alpha: Int): Int =
-        Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 }
-

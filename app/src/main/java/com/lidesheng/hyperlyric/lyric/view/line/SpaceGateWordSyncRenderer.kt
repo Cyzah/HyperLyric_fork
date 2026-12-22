@@ -187,7 +187,7 @@ internal class SpaceGateWordSyncRenderer(private val view: SpaceGateLyricLineVie
         state: LineState,
         viewWidth: Int
     ): Boolean {
-        if (progressController.step(deltaNanos)) {
+        if (progressController.step(deltaNanos, model)) {
             updateScrollState(model, state, viewWidth)
             notifyProgress(model)
             return true

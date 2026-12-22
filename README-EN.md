@@ -1,18 +1,14 @@
+<p align="center"><img src="assets/ic_launcher_v2.png" width="128" alt="HyperLyric"/></p>
+
 <h1 align="center">HyperLyric</h1>
 
 <p align="center">
-  <strong>System-level lyrics for Xiaomi devices</strong>
+  <strong>System-level lyrics for Xiaomi HyperOS 3/4</strong>
 </p>
 
 <p align="center">
   <a href="https://github.com/limczhh/HyperLyric/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg" alt="License GPL-3.0"/></a>
-  <a href="https://android.com"><img src="https://img.shields.io/badge/Android-13.0%20--%2016-3DDC84.svg" alt="Android Support"/></a>
-  <a href="https://github.com/compose-miuix-ui/miuix"><img src="https://img.shields.io/badge/UI--Framework-Miuix--Compose-0084FF.svg" alt="Miuix UI"/></a>
-  <a href="https://github.com/libxposed/api"><img src="https://img.shields.io/badge/Hook--Framework-libxposed%20102-purple.svg" alt="libxposed"/></a>
   <a href="https://github.com/limczhh/HyperLyric/releases"><img src="https://img.shields.io/github/downloads/limczhh/HyperLyric/total?style=flat&color=orange" alt="Downloads"/></a>
-</p>
-
-<p align="center">
   <a href="https://qm.qq.com/q/5ZiRlGtvkQ"><img src="https://img.shields.io/badge/QQ%20Group-0084FF?style=flat&logo=qq&logoColor=white" alt="QQ Group"/></a>
   <a href="https://t.me/MiniLeaf"><img src="https://img.shields.io/badge/Telegram-26A5E4?style=flat&logo=telegram&logoColor=white" alt="Telegram"/></a>
 </p>
@@ -31,6 +27,8 @@
 
 ## Lyrics
 
+<p><img src="assets/statusbar-island.gif" width="360" alt="Status bar and Super Island lyrics"/></p>
+
 Choose to display lyrics in either the **status bar or HyperIsland**. HyperLyric supports line-synced, word-synced, dual-line, and split lyrics, with translations, romanization, backing vocals, and duet parts. AMLL lyric enhancement and AI translation can add word-synced lyrics and translations.
 
 Customize the font, size, weight, and italics. Text can use cover colors, gradients, or colors that follow the status bar, alongside lyric transitions, word highlighting, and word lift animations.
@@ -46,13 +44,13 @@ Customize the media cards in Notification Center and expanded HyperIsland. Choos
 | Feature | Description | Version support |
 | :--- | :--- | :--- |
 | HyperIsland lyrics | Display lyrics in HyperIsland. Customize cover art, the music visualizer, edge glow, perimeter progress, and long-press, swipe, and pause behavior | HyperOS 3 / 4 |
-| Status bar lyrics | Display lyrics in the status bar. Customize placement, portrait/landscape widths, lock screen hiding, automatic spacing around HyperIsland, and cover icons; control clock, notification icon, and media island visibility, and configure gestures | MIUI / HyperOS |
+| Status bar lyrics | Display lyrics in the status bar. Customize placement, portrait/landscape widths, lock screen hiding, automatic spacing around HyperIsland, and cover icons; control clock, notification icon, and media island visibility, and configure gestures | HyperOS 3 / 4 |
 | Media card layouts | iOS, ColorOS, One UI, MIUI, PixelOS, and other layout styles | HyperOS 3 / 4 |
-| Media card elements | Customize backgrounds, cover styles, shadows, and flip animations; hide selected elements and adjust button order and alignment | HyperOS |
+| Media card elements | Customize backgrounds, cover styles, shadows, and flip animations; hide selected elements and adjust button order and alignment | HyperOS 3 / 4 |
 | Multiple media cards | MIUI-style card switching for managing multiple media sessions | HyperOS 3 / 4 |
-| Notification Spotlight allowlist bypass | Remove restrictions on which apps can display Notification Spotlight notifications | HyperOS |
+| Notification Spotlight allowlist bypass | Remove restrictions on which apps can display Notification Spotlight notifications | HyperOS 3 / 4 |
 | Pull-down mini-window allowlist bypass | Allow more music apps to open in mini windows by pulling down from HyperIsland | HyperOS 3.0.300+ / 4 |
-| Notification lyrics | Display lyrics through Notification Spotlight or Live Update notifications | HyperOS / Android 16+ |
+| Notification lyrics | Display lyrics through Notification Spotlight or Live Update notifications | HyperOS 3 / 4 |
 
 ## Lyric sources
 
@@ -72,12 +70,10 @@ Use the in-app setup to choose where lyrics appear and which source to use, then
   <tr>
     <td><img src="https://github.com/limczhh/HyperLyric/blob/main/assets/001.webp?raw=true" width="300" alt="Screenshot 001"/></td>
     <td><img src="https://github.com/limczhh/HyperLyric/blob/main/assets/002.webp?raw=true" width="300" alt="Screenshot 002"/></td>
-    <td><img src="https://github.com/limczhh/HyperLyric/blob/main/assets/003.webp?raw=true" width="300" alt="Screenshot 003"/></td>
   </tr>
   <tr>
+    <td><img src="https://github.com/limczhh/HyperLyric/blob/main/assets/003.webp?raw=true" width="300" alt="Screenshot 003"/></td>
     <td><img src="https://github.com/limczhh/HyperLyric/blob/main/assets/004.webp?raw=true" width="300" alt="Screenshot 004"/></td>
-    <td><img src="https://github.com/limczhh/HyperLyric/blob/main/assets/005.webp?raw=true" width="300" alt="Screenshot 005"/></td>
-    <td><img src="https://github.com/limczhh/HyperLyric/blob/main/assets/006.webp?raw=true" width="300" alt="Screenshot 006"/></td>
   </tr>
 </table>
 

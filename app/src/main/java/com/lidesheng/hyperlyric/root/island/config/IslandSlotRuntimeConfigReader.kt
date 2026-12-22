@@ -1,7 +1,8 @@
 package com.lidesheng.hyperlyric.root.island.config
 
 import android.content.SharedPreferences
-import com.lidesheng.hyperlyric.common.LyricTextColorStylePolicy
+import com.lidesheng.hyperlyric.common.GeekModePolicy
+import com.lidesheng.hyperlyric.common.color.LyricColorSettings
 import com.lidesheng.hyperlyric.common.RootConstants
 import com.lidesheng.hyperlyric.common.StatusBarLyricPreferences
 import com.lidesheng.hyperlyric.common.SuperIslandContentStylePolicy
@@ -66,6 +67,8 @@ internal object IslandSlotRuntimeConfigReader {
     private fun readUncached(prefs: SharedPreferences): IslandSlotRuntimeConfig {
         val syllableSettings = SyllablePreferencePolicy.read(prefs)
         val lyricContentDisplay = LyricContentDisplayPolicy.read(prefs)
+        val colorSettings = LyricColorSettings.readEffective(prefs)
+        val geekActive = GeekModePolicy.isActive(prefs)
         val activeMode = prefs.getInt(
             RootConstants.KEY_HOOK_LYRIC_MODE,
             RootConstants.DEFAULT_HOOK_LYRIC_MODE
@@ -310,14 +313,22 @@ internal object IslandSlotRuntimeConfigReader {
             syllableRelative = syllableSettings.relativeProgress,
             syllableHighlight = syllableSettings.relativeHighlight,
             syllableLineDisplay = syllableSettings.lineDisplay,
-            onlySecondary = prefs.getBoolean(
-                RootConstants.KEY_HOOK_ONLY_SECONDARY,
+            onlySecondary = if (geekActive) {
+                prefs.getBoolean(
+                    RootConstants.KEY_HOOK_ONLY_SECONDARY,
+                    RootConstants.DEFAULT_HOOK_ONLY_SECONDARY
+                )
+            } else {
                 RootConstants.DEFAULT_HOOK_ONLY_SECONDARY
-            ),
-            swapSecondary = prefs.getBoolean(
-                RootConstants.KEY_HOOK_SWAP_SECONDARY,
+            },
+            swapSecondary = if (geekActive) {
+                prefs.getBoolean(
+                    RootConstants.KEY_HOOK_SWAP_SECONDARY,
+                    RootConstants.DEFAULT_HOOK_SWAP_SECONDARY
+                )
+            } else {
                 RootConstants.DEFAULT_HOOK_SWAP_SECONDARY
-            ),
+            },
             autoDuet = prefs.getBoolean(
                 RootConstants.KEY_HOOK_LYRIC_AUTO_DUET,
                 RootConstants.DEFAULT_HOOK_LYRIC_AUTO_DUET
@@ -327,7 +338,42 @@ internal object IslandSlotRuntimeConfigReader {
                 RootConstants.DEFAULT_HOOK_AMLL_TTML_DUET_PERFORMANCE
             ),
             lyricContentDisplay = lyricContentDisplay,
-            textColorStyle = LyricTextColorStylePolicy.read(prefs),
+            textColorStyle = colorSettings.globalStyle,
+            adaptiveBackgroundTone = colorSettings.adaptiveBackgroundTone,
+            primaryTextOpacity = getFloatCompat(
+                prefs,
+                RootConstants.KEY_HOOK_PRIMARY_TEXT_OPACITY,
+                RootConstants.DEFAULT_HOOK_PRIMARY_TEXT_OPACITY
+            ).coerceIn(
+                RootConstants.MIN_HOOK_TEXT_OPACITY,
+                RootConstants.MAX_HOOK_TEXT_OPACITY
+            ),
+            secondaryTextOpacity = getFloatCompat(
+                prefs,
+                RootConstants.KEY_HOOK_SECONDARY_TEXT_OPACITY,
+                RootConstants.DEFAULT_HOOK_SECONDARY_TEXT_OPACITY
+            ).coerceIn(
+                RootConstants.MIN_HOOK_TEXT_OPACITY,
+                RootConstants.MAX_HOOK_TEXT_OPACITY
+            ),
+            primaryTextOpacityDarkBg = colorSettings.primary.darkBgOpacity,
+            primaryTextOpacityLightBg = colorSettings.primary.lightBgOpacity,
+            secondaryTextOpacityDarkBg = colorSettings.secondary.darkBgOpacity,
+            secondaryTextOpacityLightBg = colorSettings.secondary.lightBgOpacity,
+            primaryTextColor = prefs.getInt(
+                RootConstants.KEY_HOOK_PRIMARY_TEXT_COLOR,
+                RootConstants.DEFAULT_HOOK_PRIMARY_TEXT_COLOR
+            ),
+            secondaryTextColor = prefs.getInt(
+                RootConstants.KEY_HOOK_SECONDARY_TEXT_COLOR,
+                RootConstants.DEFAULT_HOOK_SECONDARY_TEXT_COLOR
+            ),
+            primaryTextColorDarkBg = colorSettings.primary.darkBgColor,
+            primaryTextColorLightBg = colorSettings.primary.lightBgColor,
+            secondaryTextColorDarkBg = colorSettings.secondary.darkBgColor,
+            secondaryTextColorLightBg = colorSettings.secondary.lightBgColor,
+            primaryTextColorStyle = colorSettings.primary.style,
+            secondaryTextColorStyle = colorSettings.secondary.style,
             customFontPath = prefs.getString(RootConstants.KEY_HOOK_CUSTOM_FONT_PATH, null)
                 .orEmpty(),
             narrowLatinFont = prefs.getBoolean(
@@ -338,40 +384,48 @@ internal object IslandSlotRuntimeConfigReader {
                 RootConstants.KEY_HOOK_WORD_MOTION_ENABLED,
                 RootConstants.DEFAULT_HOOK_WORD_MOTION_ENABLED
             ),
-            wordMotionCjkLift = getFloatCompat(
-                prefs,
-                RootConstants.KEY_HOOK_WORD_MOTION_CJK_LIFT,
+            wordMotionCjkLift = if (geekActive) {
+                getFloatCompat(
+                    prefs,
+                    RootConstants.KEY_HOOK_WORD_MOTION_CJK_LIFT,
+                    RootConstants.DEFAULT_HOOK_WORD_MOTION_CJK_LIFT
+                )
+            } else {
                 RootConstants.DEFAULT_HOOK_WORD_MOTION_CJK_LIFT
-            ),
-            wordMotionCjkWave = getFloatCompat(
-                prefs,
-                RootConstants.KEY_HOOK_WORD_MOTION_CJK_WAVE,
+            },
+            wordMotionCjkWave = if (geekActive) {
+                getFloatCompat(
+                    prefs,
+                    RootConstants.KEY_HOOK_WORD_MOTION_CJK_WAVE,
+                    RootConstants.DEFAULT_HOOK_WORD_MOTION_CJK_WAVE
+                )
+            } else {
                 RootConstants.DEFAULT_HOOK_WORD_MOTION_CJK_WAVE
-            ),
+            },
             wordMotionLatinByCharacter = prefs.getBoolean(
                 RootConstants.KEY_HOOK_WORD_MOTION_LATIN_BY_CHARACTER,
                 RootConstants.DEFAULT_HOOK_WORD_MOTION_LATIN_BY_CHARACTER
             ),
-            wordMotionLatinLift = getFloatCompat(
-                prefs,
-                RootConstants.KEY_HOOK_WORD_MOTION_LATIN_LIFT,
+            wordMotionLatinLift = if (geekActive) {
+                getFloatCompat(
+                    prefs,
+                    RootConstants.KEY_HOOK_WORD_MOTION_LATIN_LIFT,
+                    RootConstants.DEFAULT_HOOK_WORD_MOTION_LATIN_LIFT
+                )
+            } else {
                 RootConstants.DEFAULT_HOOK_WORD_MOTION_LATIN_LIFT
-            ),
-            wordMotionLatinWave = getFloatCompat(
-                prefs,
-                RootConstants.KEY_HOOK_WORD_MOTION_LATIN_WAVE,
+            },
+            wordMotionLatinWave = if (geekActive) {
+                getFloatCompat(
+                    prefs,
+                    RootConstants.KEY_HOOK_WORD_MOTION_LATIN_WAVE,
+                    RootConstants.DEFAULT_HOOK_WORD_MOTION_LATIN_WAVE
+                )
+            } else {
                 RootConstants.DEFAULT_HOOK_WORD_MOTION_LATIN_WAVE
-            ),
-            wordHighlightUnsungOpacity = getFloatCompat(
-                prefs,
-                RootConstants.KEY_HOOK_WORD_HIGHLIGHT_UNSUNG_OPACITY,
-                RootConstants.DEFAULT_HOOK_WORD_HIGHLIGHT_UNSUNG_OPACITY
-            ),
-            wordHighlightSungOpacity = getFloatCompat(
-                prefs,
-                RootConstants.KEY_HOOK_WORD_HIGHLIGHT_SUNG_OPACITY,
-                RootConstants.DEFAULT_HOOK_WORD_HIGHLIGHT_SUNG_OPACITY
-            )
+            },
+            wordHighlightUnsungOpacity = colorSettings.wordHighlight.unsungOpacity,
+            wordHighlightSungOpacity = colorSettings.wordHighlight.sungOpacity
         )
         if (!HookLogger.isDebugEnabled) return config
         val summary = listOf(

@@ -52,9 +52,11 @@ internal fun createLineModel(rawLine: LyricLine?): LyricModel {
 open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
     View(context, attrs), UpdatableColor {
 
+    private var configuredFadingEdgeLength: Int = 10.dp
+
     init {
-        isHorizontalFadingEdgeEnabled = true
-        setFadingEdgeLength(10.dp)
+        isHorizontalFadingEdgeEnabled = false
+        setFadingEdgeLength(configuredFadingEdgeLength)
     }
 
     private val linePaint = TextPaintX().apply { textSize = 24f.sp }
@@ -249,6 +251,7 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
         }
 
     private var hiddenSinceNanos: Long = 0L
+    private val positionSyncClock = PositionSyncClock()
 
     internal fun useSharedMarqueeClock(enabled: Boolean, originActiveTimeMs: Long = 0L) {
         val resolvedOrigin = if (enabled) originActiveTimeMs.coerceAtLeast(0L) else 0L
@@ -418,13 +421,9 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
         }
         ghostSpacing = marquee.spacing
 
-        if (fadingEdge <= 0) {
-            setFadingEdgeLength(0)
-            isHorizontalFadingEdgeEnabled = false
-        } else {
-            setFadingEdgeLength(fadingEdge)
-            isHorizontalFadingEdgeEnabled = true
-        }
+        configuredFadingEdgeLength = fadingEdge.coerceAtLeast(0)
+        setFadingEdgeLength(configuredFadingEdgeLength)
+        updateFadingEdgeEnabled()
 
         refreshSizes()
         requestLayout()
@@ -448,6 +447,7 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
             if (playbackActive) startScrolling()
         } else {
             activeRenderer.seek(_model, lineState, posMs, measuredWidth, measuredHeight)
+            positionSyncClock.record(posMs, System.nanoTime())
             animator.rebaseFrameClock()
             if (activeRenderer.isCountdownDotsRenderer || activeRenderer === lineTimelineRenderer) {
                 invalidate()
@@ -467,6 +467,9 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
             if (activeRenderer === syncRenderer && syncRenderer.isScrollOnly && !isOverflow) return
             if (activeRenderer === lineTimelineRenderer && !isOverflow) return
             if (playbackActive) {
+                val nowNanos = System.nanoTime()
+                val shouldRebase = activeRenderer !== syncRenderer ||
+                    positionSyncClock.shouldHardRebase(posMs, nowNanos)
                 activeRenderer.update(
                     _model,
                     lineState,
@@ -475,7 +478,10 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
                     measuredHeight,
                     playbackSpeed
                 )
-                animator.rebaseFrameClock()
+                positionSyncClock.record(posMs, nowNanos, playbackSpeed)
+                if (shouldRebase) {
+                    animator.rebaseFrameClock()
+                }
                 if (activeRenderer.isCountdownDotsRenderer || activeRenderer === lineTimelineRenderer) {
                     invalidate()
                 }
@@ -534,6 +540,14 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
 
     fun refreshSizes() {
         _model.updateSizes(textPaint)
+        updateFadingEdgeEnabled()
+    }
+
+    private fun updateFadingEdgeEnabled() {
+        val enabled = configuredFadingEdgeLength > 0 && isOverflow
+        if (isHorizontalFadingEdgeEnabled != enabled) {
+            isHorizontalFadingEdgeEnabled = enabled
+        }
     }
 
     fun relayout() {
@@ -559,6 +573,7 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
 
     fun reset() {
         hiddenSinceNanos = 0L
+        positionSyncClock.reset()
         animator.stop()
         lineState.reset()
         scrollRenderer.reset(lineState)
@@ -574,7 +589,10 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
-        if (changed) relayout()
+        if (changed) {
+            relayout()
+            updateFadingEdgeEnabled()
+        }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -677,7 +695,16 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
         if (activeRenderer === syncRenderer && syncRenderer.isScrollOnly && !isOverflow) return
         if (activeRenderer === lineTimelineRenderer && !isOverflow) return
 
+        val nowNanos = System.nanoTime()
+        if (playbackActive &&
+            animator.isRunning &&
+            positionSyncClock.isWithinDeadband(posMs, nowNanos, playbackSpeed)
+        ) {
+            return
+        }
+
         activeRenderer.seek(_model, lineState, posMs, measuredWidth, measuredHeight)
+        positionSyncClock.record(posMs, nowNanos, playbackSpeed)
         if (playbackActive) {
             activeRenderer.update(
                 _model,
@@ -813,7 +840,7 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
             if (playbackActive && !running && canAdvancePlaybackClock()) {
                 running = true
                 frameClock.reset()
-                postNextFrame(0L)
+                postNextFrame()
             }
         }
 
@@ -829,20 +856,12 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
             frameClock.rebase(System.nanoTime())
         }
 
-        private fun postNextFrame(referenceFrameNanos: Long) {
+        private fun postNextFrame() {
             val pendingDelay = activeRenderer.pendingDelayNanos()
             if (pendingDelay > 0L) {
                 val delayMs = ((pendingDelay + 999_999L) / 1_000_000L).coerceAtLeast(1L)
                 Choreographer.getInstance().postFrameCallbackDelayed(this, delayMs)
                 return
-            }
-            if (referenceFrameNanos > 0L) {
-                val dueNanos = referenceFrameNanos + TARGET_FRAME_INTERVAL_NANOS
-                val remainMs = (dueNanos - System.nanoTime()) / 1_000_000L
-                if (remainMs > 0L) {
-                    Choreographer.getInstance().postFrameCallbackDelayed(this, remainMs)
-                    return
-                }
             }
             Choreographer.getInstance().postFrameCallback(this)
         }
@@ -860,7 +879,7 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
             if (changed && isShown) postInvalidateOnAnimation()
 
             if (running && renderer.isPlaying) {
-                postNextFrame(frameTimeNanos)
+                postNextFrame()
             } else {
                 running = false
                 frameClock.reset()
@@ -868,8 +887,45 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
         }
     }
 
+}
+
+internal class PositionSyncClock {
+    private var lastSyncedPosMs: Long = Long.MIN_VALUE
+    private var lastSyncedAtNanos: Long = 0L
+    private var lastSyncedSpeed: Float = 1f
+
+    fun record(posMs: Long, nowNanos: Long, playbackSpeed: Float = lastSyncedSpeed) {
+        lastSyncedPosMs = posMs
+        lastSyncedAtNanos = nowNanos
+        lastSyncedSpeed = playbackSpeed
+    }
+
+    fun reset() {
+        lastSyncedPosMs = Long.MIN_VALUE
+        lastSyncedAtNanos = 0L
+        lastSyncedSpeed = 1f
+    }
+
+    fun isWithinDeadband(posMs: Long, nowNanos: Long, playbackSpeed: Float): Boolean {
+        if (lastSyncedPosMs == Long.MIN_VALUE || lastSyncedAtNanos <= 0L) return false
+        if (playbackSpeed != lastSyncedSpeed) return false
+        return kotlin.math.abs(posMs - estimatePosMs(nowNanos)) < POSITION_SYNC_DEADBAND_MS
+    }
+
+    fun shouldHardRebase(posMs: Long, nowNanos: Long): Boolean {
+        if (lastSyncedPosMs == Long.MIN_VALUE || lastSyncedAtNanos <= 0L) return true
+        if (posMs < lastSyncedPosMs) return true
+        return kotlin.math.abs(posMs - estimatePosMs(nowNanos)) >= HARD_REBASE_THRESHOLD_MS
+    }
+
+    private fun estimatePosMs(nowNanos: Long): Long {
+        val elapsedMs = (nowNanos - lastSyncedAtNanos).coerceAtLeast(0L) / 1_000_000.0
+        return lastSyncedPosMs + (elapsedMs * lastSyncedSpeed).toLong()
+    }
+
     private companion object {
-        const val TARGET_FRAME_INTERVAL_NANOS = 12_000_000L
+        const val POSITION_SYNC_DEADBAND_MS = 40L
+        const val HARD_REBASE_THRESHOLD_MS = 180L
     }
 }
 

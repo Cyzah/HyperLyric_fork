@@ -3,7 +3,9 @@
 import com.lidesheng.hyperlyric.ui.page.lyricenhancement.*
 
 import androidx.compose.foundation.layout.Column
+import android.content.Context
 import android.text.format.Formatter
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +33,7 @@ import com.lidesheng.hyperlyric.R
 import com.lidesheng.hyperlyric.common.AiTranslationLanguageSettings
 import com.lidesheng.hyperlyric.common.LyricEnhancementConstants
 import com.lidesheng.hyperlyric.common.RootConstants
+import com.lidesheng.hyperlyric.common.UIConstants
 import com.lidesheng.hyperlyric.common.getFloatCompat
 import com.lidesheng.hyperlyric.ui.component.FloatInputDialog
 import com.lidesheng.hyperlyric.ui.component.MultiSelectDialog
@@ -42,6 +45,7 @@ import com.lidesheng.hyperlyric.ui.navigation.Route
 import com.lidesheng.hyperlyric.ui.page.hooksettings.lyrics.common.XposedLyricSettingPage
 import com.lidesheng.hyperlyric.ui.utils.rememberExternalLinkOpener
 import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
@@ -66,12 +70,18 @@ private const val AI_KEY_PROMPT = RootConstants.KEY_HOOK_AI_TRANS_PROMPT
 private const val AI_KEY_TEMPERATURE = RootConstants.KEY_HOOK_AI_TRANS_TEMPERATURE
 private const val AI_KEY_TOP_P = RootConstants.KEY_HOOK_AI_TRANS_TOP_P
 private const val AI_KEY_MAX_TOKENS = RootConstants.KEY_HOOK_AI_TRANS_MAX_TOKENS
+private const val AI_KEY_CACHE_MAX_ENTRIES = RootConstants.KEY_HOOK_AI_TRANS_CACHE_MAX_ENTRIES
 
 
 @Composable
 internal fun OpenAiTranslationSettingsPage() {
     val prefs = rememberLyricEnhancementPrefs()
     val saveConfig = rememberLyricEnhancementConfigSaver(prefs)
+    val context = LocalContext.current
+    val geekMode = remember(context) {
+        context.getSharedPreferences(UIConstants.PREF_NAME, Context.MODE_PRIVATE)
+            .getBoolean(UIConstants.KEY_GEEK_MODE, UIConstants.DEFAULT_GEEK_MODE)
+    }
     val navigator = LocalNavigator.current
     val defaultPrompt = RootConstants.DEFAULT_HOOK_AI_TRANS_PROMPT
     val defaultTargetLanguage = stringResource(R.string.default_ai_translation_language)
@@ -131,6 +141,16 @@ internal fun OpenAiTranslationSettingsPage() {
                 .toInt()
         )
     }
+    var cacheMaxEntries by remember(prefs) {
+        mutableIntStateOf(
+            RootConstants.normalizeLyricEnhancementCacheMaxEntries(
+                prefs.getInt(
+                    AI_KEY_CACHE_MAX_ENTRIES,
+                    RootConstants.DEFAULT_HOOK_LYRIC_ENHANCEMENT_CACHE_MAX_ENTRIES
+                )
+            )
+        )
+    }
 
     var showSkipLanguagesDialog by remember { mutableStateOf(false) }
     var holdSkipLanguagesDialog by remember { mutableStateOf(false) }
@@ -146,6 +166,8 @@ internal fun OpenAiTranslationSettingsPage() {
     var holdTopPDialog by remember { mutableStateOf(false) }
     var showMaxTokensDialog by remember { mutableStateOf(false) }
     var holdMaxTokensDialog by remember { mutableStateOf(false) }
+    var showCacheMaxDialog by remember { mutableStateOf(false) }
+    var holdCacheMaxDialog by remember { mutableStateOf(false) }
 
     val languageOptions = listOf(
         AiTranslationLanguageSettings.LANGUAGE_CHINESE to
@@ -241,7 +263,6 @@ internal fun OpenAiTranslationSettingsPage() {
         show = showTemperatureDialog,
         title = stringResource(R.string.title_ai_translation_temperature),
         label = stringResource(R.string.label_ai_translation_temperature),
-        summary = stringResource(R.string.summary_ai_translation_temperature),
         initialValue = temperature,
         min = 0f,
         max = 2f,
@@ -256,7 +277,6 @@ internal fun OpenAiTranslationSettingsPage() {
         show = showTopPDialog,
         title = stringResource(R.string.title_ai_translation_top_p),
         label = stringResource(R.string.label_ai_translation_top_p),
-        summary = stringResource(R.string.summary_ai_translation_top_p),
         initialValue = topP,
         min = 0f,
         max = 1f,
@@ -271,7 +291,6 @@ internal fun OpenAiTranslationSettingsPage() {
         show = showMaxTokensDialog,
         title = stringResource(R.string.title_ai_translation_max_tokens),
         label = stringResource(R.string.label_ai_translation_max_tokens),
-        summary = stringResource(R.string.summary_ai_translation_max_tokens),
         initialValue = maxTokens,
         min = 0,
         max = Int.MAX_VALUE,
@@ -280,6 +299,22 @@ internal fun OpenAiTranslationSettingsPage() {
         onConfirm = {
             maxTokens = it
             saveConfig(AI_KEY_MAX_TOKENS, it.toLong())
+        }
+    )
+    NumberInputDialog(
+        show = showCacheMaxDialog,
+        title = stringResource(R.string.title_lyric_enhancement_cache_limit),
+        label = "",
+        summary = stringResource(R.string.summary_lyric_enhancement_cache_limit),
+        initialValue = cacheMaxEntries,
+        min = RootConstants.MIN_HOOK_LYRIC_ENHANCEMENT_CACHE_MAX_ENTRIES,
+        max = RootConstants.MAX_HOOK_LYRIC_ENHANCEMENT_CACHE_MAX_ENTRIES,
+        onDismiss = { showCacheMaxDialog = false },
+        onDismissFinished = { if (!showCacheMaxDialog) holdCacheMaxDialog = false },
+        onConfirm = {
+            val normalized = RootConstants.normalizeLyricEnhancementCacheMaxEntries(it)
+            cacheMaxEntries = normalized
+            saveConfig(AI_KEY_CACHE_MAX_ENTRIES, normalized)
         }
     )
 
@@ -433,53 +468,51 @@ internal fun OpenAiTranslationSettingsPage() {
                         holdDownState = holdPromptDialog,
                         onClick = { holdPromptDialog = true; showPromptDialog = true }
                     )
-                    ArrowPreference(
-                        title = stringResource(R.string.title_ai_translation_temperature),
-                        endActions = {
-                            Text(
-                                text = temperature.toString(),
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
+                    AnimatedVisibility(visible = geekMode) {
+                        Column {
+                            ArrowPreference(
+                                title = stringResource(R.string.title_ai_translation_temperature),
+                                endActions = {
+                                    Text(
+                                        text = temperature.toString(),
+                                        fontSize = MiuixTheme.textStyles.body2.fontSize,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantActions
+                                    )
+                                },
+                                holdDownState = holdTemperatureDialog,
+                                onClick = { holdTemperatureDialog = true; showTemperatureDialog = true }
                             )
-                        },
-                        holdDownState = holdTemperatureDialog,
-                        onClick = { holdTemperatureDialog = true; showTemperatureDialog = true }
-                    )
-                    ArrowPreference(
-                        title = stringResource(R.string.title_ai_translation_top_p),
-                        endActions = {
-                            Text(
-                                text = topP.toString(),
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
+                            ArrowPreference(
+                                title = stringResource(R.string.title_ai_translation_top_p),
+                                endActions = {
+                                    Text(
+                                        text = topP.toString(),
+                                        fontSize = MiuixTheme.textStyles.body2.fontSize,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantActions
+                                    )
+                                },
+                                holdDownState = holdTopPDialog,
+                                onClick = { holdTopPDialog = true; showTopPDialog = true }
                             )
-                        },
-                        holdDownState = holdTopPDialog,
-                        onClick = { holdTopPDialog = true; showTopPDialog = true }
-                    )
-                    ArrowPreference(
-                        title = stringResource(R.string.title_ai_translation_max_tokens),
-                        endActions = {
-                            Text(
-                                text = maxTokens.toString(),
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
+                            ArrowPreference(
+                                title = stringResource(R.string.title_ai_translation_max_tokens),
+                                endActions = {
+                                    Text(
+                                        text = maxTokens.toString(),
+                                        fontSize = MiuixTheme.textStyles.body2.fontSize,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantActions
+                                    )
+                                },
+                                holdDownState = holdMaxTokensDialog,
+                                onClick = { holdMaxTokensDialog = true; showMaxTokensDialog = true }
                             )
-                        },
-                        holdDownState = holdMaxTokensDialog,
-                        onClick = { holdMaxTokensDialog = true; showMaxTokensDialog = true }
-                    )
+                        }
+                    }
                 }
             }
         }
         item(key = "ai_cache_title") {
             SmallTitle(text = stringResource(R.string.title_lyric_enhancement_cache))
-        }
-        item(key = "ai_cache_preview") {
-            LyricEnhancementCacheSummaryCard(
-                featureId = LyricEnhancementConstants.AI_TRANSLATION_FEATURE_ID,
-                refreshTrigger = AiTranslationCacheEntriesVersion.version
-            )
         }
         item(key = "ai_cache") {
             Card(
@@ -488,6 +521,25 @@ internal fun OpenAiTranslationSettingsPage() {
                     .padding(bottom = 12.dp)
                     .fillMaxWidth()
             ) {
+                LyricEnhancementCacheSummaryContent(
+                    featureId = LyricEnhancementConstants.AI_TRANSLATION_FEATURE_ID,
+                    refreshTrigger = AiTranslationCacheEntriesVersion.version
+                )
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                AnimatedVisibility(visible = geekMode) {
+                    ArrowPreference(
+                        title = stringResource(R.string.title_lyric_enhancement_cache_limit),
+                        endActions = {
+                            Text(
+                                text = stringResource(R.string.unit_lyric_enhancement_cache_songs, cacheMaxEntries),
+                                fontSize = MiuixTheme.textStyles.body2.fontSize,
+                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
+                            )
+                        },
+                        holdDownState = holdCacheMaxDialog,
+                        onClick = { holdCacheMaxDialog = true; showCacheMaxDialog = true }
+                    )
+                }
                 ArrowPreference(
                     title = stringResource(R.string.title_lyric_enhancement_cache_manage),
                     summary = stringResource(R.string.summary_lyric_enhancement_cache_manage),

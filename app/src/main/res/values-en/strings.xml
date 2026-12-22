@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HyperLyric</string>
-    <string name="app_description">Brings system-level lyrics to Xiaomi devices</string>
+    <string name="app_description">Brings system-level lyrics to Xiaomi HyperOS 3/4</string>
     <string name="label_lyric_listener_service">Media Information Listener</string>
     <string name="label_lyric_enable_service">HyperLyric Media Monitor</string>
 
@@ -17,14 +17,12 @@
     <string name="dialog_restart_summary">Remember to restart your music app after restarting System UI</string>
     <string name="cancel">Cancel</string>
     <string name="confirm">Confirm</string>
+    <string name="reset">Reset</string>
     <string name="toast_no_root">App does not have root access</string>
     <string name="title_basic_features">Basic Features</string>
-    <string name="title_super_island_lyrics">Xiaomi HyperIsland Lyrics</string>
-    <string name="summary_super_island_lyrics">Only supports HyperOS 3 devices with LSPosed v2.0 installed</string>
     <string name="title_dynamic_island_lyrics">Notification Dynamic Island Lyrics</string>
     <string name="summary_dynamic_island_lyrics">Uses notifications for Dynamic Island lyric effects, suitable for non-rooted devices</string>
     <string name="title_special_features">Special Features</string>
-    <string name="title_restart_ui">Restart System UI</string>
     <string name="title_remove_focus_whitelist">Unlock Notification Spotlight Whitelist</string>
     <string name="summary_remove_focus_whitelist">Do not use with similar features from other modules</string>
     <string name="title_remove_island_whitelist">Unlock Mini Window Whitelist</string>
@@ -60,14 +58,11 @@
 <string name="title_theme_settings">Theme Settings</string>
 <string name="title_theme_follow_system">Follow System</string>
 <string name="title_theme_enable_monet">Monet</string>
-    <string name="theme_system">Follow System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="theme_system_monet">Follow System (Monet)</string>
-    <string name="theme_light_monet">Light (Monet)</string>
-    <string name="theme_dark_monet">Dark (Monet)</string>
-    <string name="title_theme">Theme Color</string>
     <string name="title_app_language">Display Language</string>
+    <string name="title_app_icon">App icon</string>
+    <string name="title_app_icon_monet">Monet color</string>
     <string name="language_system">Follow System</string>
     <string name="language_simplified_chinese">简体中文</string>
     <string name="language_english">English</string>
@@ -86,6 +81,14 @@
     <string name="title_enable_blur">Blur Effect</string>
     <string name="title_exclude_from_recents">Hide from Recents</string>
     <string name="title_hide_launcher_icon">Hide Launcher Icon</string>
+    <string name="title_geek_mode">Geek Mode</string>
+    <string name="summary_geek_mode_contents">Shows the following fine-grained settings:\n\nText style: primary/secondary color and opacity, light/dark background adaptation\nWord-by-word lyrics: opacity, lift and wave factors\nLyrics display: translation/romaji only, swap position, tail timeout, placeholder duration, interlude duration\nMusic info: hide title alias, field separator\nStatus bar: icon insertion position, layout insertion position, display content, icon spacing, lyric padding\nSuper Island: left/right padding, dynamic width basis\nMedia cards: notification center and Super Island max card count\nLyric source: Lyricon time offset\nLyric enhancement: AI translation temperature, Top-P, max tokens, AMLL and AI translation cache limits</string>
+    <string name="dialog_disable_geek_mode_title">Disable Geek Mode</string>
+    <string name="dialog_disable_geek_mode_summary">Some advanced settings have non-default values. Reset them to defaults?</string>
+    <string name="action_keep">Keep</string>
+    <string name="action_keep_active">Keep &amp; Apply</string>
+    <string name="action_keep_inactive">Keep Inactive</string>
+    <string name="action_reset">Reset</string>
     <string name="title_hide_home_poetry_card">Hide Homepage Poetry Card</string>
     <string name="title_config_management">Configuration Management</string>
     <string name="toast_restore_empty">File content is empty</string>
@@ -99,7 +102,7 @@
     <string name="title_lyric_type">Lyric type</string>
     <string name="option_lyric_type_super_island">HyperIsland lyrics</string>
     <string name="option_lyric_type_status_bar">Status bar lyrics</string>
-    <string name="title_lyric_settings">Lyric Settings</string>
+    <string name="title_lyric_settings">System Lyrics</string>
     <string name="title_lyric_source">Lyric Source</string>
     <string name="disable_builtin_lyricon_central_title">Disable Built-in Lyricon Central</string>
     <string name="hot_reload_succeeded">SystemUI hot-reloaded</string>
@@ -111,7 +114,7 @@
     <string name="title_status_bar_lyric_insertion_order">Insertion position</string>
     <string name="option_status_bar_lyric_before_clock">Before clock</string>
     <string name="option_status_bar_lyric_after_clock">After clock</string>
-    <string name="title_status_bar_lyric_icon">Lyric icon</string>
+    <string name="title_status_bar_lyric_icon">Music icon</string>
     <string name="title_status_bar_lyric_icon_style">Style</string>
     <string name="option_status_bar_lyric_icon_music_cover">Album cover</string>
     <string name="option_status_bar_lyric_icon_circle_cover">Circular album cover</string>
@@ -122,13 +125,13 @@
     <string name="option_status_bar_lyric_icon_after_lyric">After lyrics</string>
     <string name="title_status_bar_lyric_icon_size">Icon size</string>
     <string name="format_status_bar_lyric_icon_size">%1$d dp</string>
-    <string name="label_status_bar_lyric_icon_size_range">Range: %1$d–%2$d dp</string>
+    <string name="label_status_bar_lyric_icon_size_range">Range: %1$d ~ %2$d dp</string>
     <string name="title_status_bar_lyric_icon_spacing">Icon-lyrics spacing</string>
-    <string name="label_status_bar_lyric_icon_spacing_range">Range: %1$d–%2$d dp</string>
+    <string name="label_status_bar_lyric_icon_spacing_range">Range: %1$d ~ %2$d dp</string>
     <string name="title_status_bar_lyric_portrait_width">Maximum width in portrait</string>
     <string name="title_status_bar_lyric_landscape_width">Maximum width in landscape</string>
     <string name="format_status_bar_lyric_width_value">%1$d dp</string>
-    <string name="label_status_bar_lyric_width_range">Range: %1$d–%2$d dp</string>
+    <string name="label_status_bar_lyric_width_range">Range: %1$d ~ %2$d dp</string>
     <string name="title_status_bar_lyric_padding">Lyric padding</string>
     <string name="summary_status_bar_lyric_padding_values">Left %1$s · Right %2$s dp</string>
     <string name="summary_status_bar_lyric_padding_dialog">Range: %1$s to %2$s dp</string>
@@ -159,7 +162,7 @@
     <string name="option_status_bar_lyric_gesture_toggle_playback">Play/Pause</string>
     <string name="option_status_bar_lyric_gesture_temporary_clock">Show clock temporarily</string>
     <string name="option_status_bar_lyric_gesture_open_media_app_freeform">Open media app in a Freeform window</string>
-    <string name="option_status_bar_lyric_gesture_open_miplay">Open Mi Play interface</string>
+    <string name="option_status_bar_lyric_gesture_toggle_content_mode">Toggle lyrics/music info</string>
     <string name="option_status_bar_lyric_gesture_temporary_hide_lyric">Hide lyrics temporarily</string>
     <string name="option_status_bar_lyric_gesture_hide_lyric">Hide lyrics</string>
     <string name="option_status_bar_lyric_gesture_previous_track">Previous track</string>
@@ -203,6 +206,7 @@
     <string name="option_notification_media_ambient_flow_cover_color">Ambient flow (cover color)</string>
     <string name="option_media_ambient_flow_custom_full">Cover flow</string>
     <string name="option_notification_media_ambient_flow_disabled">Disabled (default)</string>
+    <string name="title_media_remove_ambient_flow_on_pause">Remove ambient flow when paused</string>
     <string name="title_notification_media_background_style">Card background style</string>
     <string name="option_notification_media_background_default">Default</string>
     <string name="option_notification_media_background_cover_art">Cover collage</string>
@@ -290,7 +294,7 @@
     <string name="option_click_open_app">Open HyperLyric</string>
     <string name="option_click_open_media">Open Current Media App</string>
     <string name="title_show_progress">Show Progress Bar</string>
-    <string name="summary_show_progress">Do not disable on other systems! Only tested on HyperOS 3</string>
+    <string name="summary_show_progress">Do not disable on other systems! Only tested on HyperOS 3 / 4</string>
     <string name="title_progress_color">Progress Bar Accent Color</string>
     <string name="title_lyric_highlight_color">Lyric Highlight Color</string>
     <string name="title_song_info_highlight_color">Music Info Highlight Color</string>
@@ -349,12 +353,31 @@
     <string name="title_text">Text Style</string>
     <string name="title_basic_style">Basic Style</string>
     <string name="title_text_color">Text Color</string>
+    <string name="title_adaptive_background_tone">Adaptive Light/Dark Background</string>
     <string name="option_text_color_default">Default</string>
     <string name="option_text_color_cover_color">Cover color</string>
     <string name="option_text_color_cover_gradient">Cover gradient</string>
-    <string name="option_text_color_follow_status_bar">Follow status bar color</string>
-    <string name="title_font_style">Font Style</string>
+    <string name="option_text_color_custom">Custom</string>
+    <string name="title_primary_text_style">Primary Text</string>
+    <string name="title_secondary_text_style">Secondary Text</string>
+    <string name="title_text_opacity">Opacity</string>
+    <string name="title_text_color_short">Color</string>
+    <string name="title_custom_text_color">Custom color</string>
+    <string name="title_custom_text_color_dark_bg">Dark background</string>
+    <string name="title_custom_text_color_light_bg">Light background</string>
+    <string name="title_primary_text_opacity">Primary Text Opacity</string>
+    <string name="title_secondary_text_opacity">Secondary Text Opacity</string>
+    <string name="label_text_opacity_range">Range: 0.00 ~ 1.00</string>
+    <string name="title_primary_text_color">Primary Text Color</string>
+    <string name="title_secondary_text_color">Secondary Text Color</string>
+    <string name="label_hex_color">hex</string>
     <string name="title_placeholder_format">Placeholder Format</string>
+    <string name="title_placeholder_min_duration">Placeholder duration</string>
+    <string name="label_placeholder_min_duration_range">Range: 0 ~ 30 s</string>
+    <string name="summary_placeholder_min_duration">Show placeholder when there are no lyrics at the intro for this duration</string>
+    <string name="title_long_interlude_min_gap">Long interlude duration</string>
+    <string name="label_long_interlude_min_gap_range">Range: 1 ~ 30 s</string>
+    <string name="summary_long_interlude_min_gap">Show countdown when the gap between lyrics reaches this duration</string>
     <string name="option_placeholder_none">None</string>
     <string name="option_placeholder_title_artist">Title - Artist</string>
     <string name="option_placeholder_title">Title</string>
@@ -366,8 +389,9 @@
     <string name="title_no_lyrics_lyric_behavior">No Lyrics / Pure Music Behavior</string>
     <string name="title_tail_timeout_behavior">Tail Timeout Behavior</string>
     <string name="title_tail_timeout_delay">Tail Timeout Delay</string>
-    <string name="label_tail_timeout_delay_range">Range: 0 ~ 30</string>
+    <string name="label_tail_timeout_delay_range">Range: 0 ~ 30 s</string>
     <string name="summary_tail_timeout_delay">Enter n seconds: lyrics with an end time trigger n seconds after the last line ends, and lyrics with only a start time trigger n+5 seconds after the last line begins. When AMLL credits are shown, the minimum delay is 6 seconds.</string>
+    <string name="summary_tail_timeout_delay_brief">Wait a moment after the last line ends before switching</string>
     <string name="option_lyric_behavior_keep">Keep As Is</string>
     <string name="option_lyric_behavior_music_info">Replace With Music Info</string>
     <string name="option_lyric_behavior_restore_default">Fall Back to Default</string>
@@ -386,12 +410,12 @@
     <string name="title_marquee_metadata_delay">Initial Marquee Delay</string>
     <string name="title_marquee_metadata_loop">Loop Interval</string>
     <string name="title_marquee_metadata_infinite">Infinite Loop</string>
-    <string name="label_marquee_metadata_delay_range">ms Range: 0 ~ 20000</string>
-    <string name="label_marquee_metadata_loop_range">ms Range: 0 ~ 20000</string>
+    <string name="label_marquee_metadata_delay_range">Range: 0 ~ 20000 ms</string>
+    <string name="label_marquee_metadata_loop_range">Range: 0 ~ 20000 ms</string>
     <string name="title_marquee_delay">Initial Marquee Delay</string>
-    <string name="label_marquee_delay_range">ms Range: 0 ~ 10000</string>
+    <string name="label_marquee_delay_range">Range: 0 ~ 10000 ms</string>
     <string name="title_marquee_loop">Loop Interval</string>
-    <string name="label_marquee_loop_range">ms Range: 0 ~ 10000</string>
+    <string name="label_marquee_loop_range">Range: 0 ~ 10000 ms</string>
     <string name="title_text_size_ratio">Secondary text size ratio</string>
     <string name="label_text_size_ratio_range">Range: 0.10 ~ 1.00</string>
     <string name="title_multi_line_scale">Overall multi-line font scale ratio</string>
@@ -413,7 +437,7 @@
     <string name="option_word_reveal_flip_in">Flip in</string>
     <string name="option_word_reveal_wipe_in">Wipe in</string>
     <string name="title_lyric_marquee">Lyric Marquee</string>
-    <string name="summary_lyric_marquee">Marquee scrolling for 没有时间轴的 lyric</string>
+    <string name="summary_lyric_marquee">Only for lyrics without timestamps</string>
     <string name="title_infinite_loop">Infinite Loop</string>
     <string name="title_stop_at_end">Stop at End</string>
     <string name="title_syllable_relative">Relative Progress Lyrics</string>
@@ -421,13 +445,12 @@
     <string name="title_syllable_highlight">Simulate Word-by-Word Lyrics</string>
     <string name="title_syllable_line_display">Simulate Line-by-Line Lyrics</string>
     <string name="summary_syllable_line_display">Downgrade lyrics with word-level timing to a line timeline</string>
-    <string name="format_percent">%1$d%%</string>
     <string name="format_ms">%1$dms</string>
     <string name="title_double_line_content">Two-Line Lyrics</string>
     <string name="title_translation">Translation</string>
     <string name="title_roma">Romanization</string>
-    <string name="title_only_secondary_lyric">Secondary Lyric Line Only</string>
-    <string name="title_swap_secondary_lyric">Swap Original and Secondary Lyric Lines</string>
+    <string name="title_only_secondary_lyric">Translation/Romanization Only</string>
+    <string name="title_swap_secondary_lyric">Swap Original and Translation/Romanization</string>
     <string name="label_custom_font_path">Enter full path of the font file</string>
     <string name="title_next_lyric">Next Lyric Line</string>
     <string name="summary_lyric_content_none">Do not show second-line content</string>
@@ -438,18 +461,16 @@
     <string name="title_word_motion_cjk_wave">CJK Wavelength Coefficient</string>
     <string name="title_word_motion_latin_lift">Latin Lift Coefficient</string>
     <string name="title_word_motion_latin_wave">Latin Wavelength Coefficient</string>
-    <string name="label_word_motion_lift_range">Range: 0 ~ 0.20</string>
-    <string name="label_word_motion_wave_range">Range: 0 ~ 2.00</string>
+    <string name="label_word_motion_lift_range">Range: 0.00 ~ 0.20</string>
+    <string name="label_word_motion_wave_range">Range: 0.00 ~ 2.00</string>
     <string name="title_custom_font">Font</string>
     <string name="summary_default_font">Default</string>
     <string name="title_verbatim_lyric">Verbatim Lyrics</string>
     <string name="title_lyric_effects">Lyric Effects</string>
-    <string name="title_word_highlight_sung_opacity">Sung Lyric Opacity</string>
-    <string name="summary_word_highlight_sung_opacity">0 is fully transparent; 1 is fully opaque</string>
+    <string name="title_word_highlight_opacity">Word Lyric Opacity</string>
+    <string name="tab_word_highlight_sung">Sung Progress</string>
+    <string name="tab_word_highlight_unsung">Unsung Progress</string>
     <string name="label_word_highlight_sung_opacity_range">Range: 0.00 ~ 1.00</string>
-    <string name="title_word_highlight_unsung_opacity">Unsung Lyric Opacity</string>
-    <string name="summary_word_highlight_unsung_opacity">0 is fully transparent; 1 matches sung lyrics</string>
-    <string name="label_word_highlight_unsung_opacity_range">Range: 0.00 ~ 1.00</string>
 
     <!-- ———————————————————————— LyricProviderPage ———————————————————————— -->
     <string name="refresh_pull_down">Pull down to refresh</string>
@@ -528,7 +549,9 @@
     <string name="title_content_layout">Content layout</string>
     <string name="summary_content_layout">Customize music information and lyric layout</string>
     <string name="title_content_layout_music_info">Music information</string>
-    <string name="title_content_layout_lyric">Lyrics</string>
+    <string name="title_content_layout_lyric">Lyric display</string>
+    <string name="title_section_scroll">Scrolling</string>
+    <string name="title_section_display_behavior">Display behavior</string>
     <string name="title_content_layout_alignment">Alignment</string>
     <string name="content_layout_alignment_left">Left</string>
     <string name="content_layout_alignment_center">Center</string>
@@ -587,7 +610,8 @@
     <string name="option_content_music_info">Music information</string>
     <string name="option_content_lyric">Lyrics</string>
     <string name="format_padding_pair">%1$d,%2$d</string>
-    <string name="title_interaction">Interaction</string>
+    <string name="title_interaction">Interaction gestures</string>
+    <string name="title_status_bar_lyric_gesture_custom">Interaction Gesture Customization</string>
     <string name="title_island_swipe_behavior">Super Island swipe behavior</string>
     <string name="option_island_swipe_default">Default</string>
     <string name="option_island_swipe_track_switch">Left swipe previous, right swipe next</string>
@@ -601,7 +625,10 @@
     <string name="option_island_long_press_default">Default</string>
     <string name="option_island_long_press_lyric_share">Drag to share</string>
     <string name="option_island_long_press_toggle_playback">Play/Pause</string>
-    <string name="title_glow_cover_color">Glow Highlight Cover Color</string>
+    <string name="title_glow_cover_color">Edge glow</string>
+    <string name="option_edge_glow_default">Default</string>
+    <string name="option_edge_glow_cover_color">Cover color</string>
+    <string name="option_edge_glow_cover_gradient">Cover gradient</string>
     <string name="title_island_progress_glow">Edge glow progress bar</string>
     <string name="title_island_progress_style">Progress track style</string>
     <string name="title_island_progress_gradient">Edge glow progress cover gradient</string>
@@ -627,13 +654,12 @@
     <string name="summary_help_dynamic_island_step_background">2. If the system restricts HyperLyric in the background, grant autostart or background-running permission</string>
 
     <!-- Super Island Help -->
-    <string name="summary_help_supported_devices">Only supports Xiaomi devices with LSPosed v2.0+ installed</string>
+    <string name="summary_help_supported_devices">Only supports HyperOS 3 / 4 devices with LSPosed v2.0+ installed</string>
     <string name="summary_help_prerequisites">① Enable HyperLyric in LSPosed and turn on the lyrics enable switch in the app\n② Select a lyric source, then install and enable its required dependencies\n③ Select the corresponding music app in LSPosed as required by the lyric source module\n④ Restart SystemUI, the phone, or the music app to take effect</string>
     <string name="title_help_lyric_sources">Lyric Sources</string>
     <string name="summary_help_source_lyricon">Using Lyricon requires installing the LyricProvider for your music app. After enabling the related modules, restart SystemUI and the music app. If no lyrics appear, check whether the lyric provider is passing lyrics properly.</string>
     <string name="summary_help_source_superlyric">Install and enable SuperLyric only. Restart the phone after first injection. If lyrics are missing, first check that it sent lyrics to the music app and that the versions are compatible.</string>
     <string name="summary_help_source_lyricinfo">Install either module below to write lyrics into system MediaSession metadata; skip it if the music app already outputs lyric metadata itself.</string>
-    <string name="tag_download_lyricon">Download Lyricon Central</string>
     <string name="tag_download_providers">Download LyricProvider</string>
     <string name="tag_download_superlyric">Download SuperLyric</string>
     <string name="tag_download_lyricinfo">Download LyricInfo</string>
@@ -673,9 +699,6 @@
     <string name="format_export_failed">Export failed: %1$s</string>
     <string name="tag_lsposed">LSPosed</string>
     <string name="tag_logger">Logger</string>
-    <string name="lsposed_not_found">LSPosed log directory not found, ensure LSPosed is installed</string>
-    <string name="format_log_files_not_found">Log directory exists (%1$s) but no .log files found</string>
-    <string name="format_logs_scanned_no_match">Scanned %1$d log files, no HyperLyric records found.\nLog directory: %2$s</string>
     <string name="format_log_read_failed">Failed to read LSPosed logs: %1$s</string>
     <string name="export_header">========== HyperLyric Debug Logs ==========</string>
     <string name="format_export_time">Export Time: %1$s</string>
@@ -696,30 +719,17 @@
     <string name="setup_app_list_permission_summary">Used to manage and configure lyric providers in one place. The app remains usable without this access.</string>
     <string name="setup_root_permission_title">Root access</string>
     <string name="setup_root_permission_summary">Lets you restart SystemUI from the app for convenience. The app remains usable without root, but SystemUI must be restarted manually.</string>
-    <string name="title_select_work_mode">Select Work Mode</string>
-    <string name="title_grant_permissions">Grant Permissions</string>
-    <string name="summary_permission_listener">Read playback state and music info</string>
-    <string name="summary_permission_post_notification">Allow the app to send notifications to display lyrics</string>
-    <string name="summary_add_whitelist">Select music apps to display lyrics</string>
     <string name="title_setup_complete">Configuration complete</string>
     <string name="setup_lyric_settings_title">Lyric Settings</string>
     <string name="title_disclaimer">Disclaimer</string>
     <string name="title_disclaimer_notice">Notice</string>
     <string name="summary_disclaimer">Hook mode relies on a system-level injection framework.\n\nEnabling it modifies SystemUI and may cause SystemUI to crash, display incorrectly, or encounter other issues.\n\nPlease be aware: the developer is not responsible for data loss or system failures caused by using this module.</string>
-    <string name="setup_completion_dynamic_island">Grant notification listener and send notification permissions to start using</string>
 
-    <string name="setup_select_lyric_source">Select Lyric Source</string>
-    <string name="setup_download_lyric_core">Download Lyricon Central</string>
-    <string name="setup_download_lyric_core_summary">Required by HyperLyric 6.0 and later to manage LyricProvider registration and event dispatch</string>
     <string name="setup_download_provider">Download Lyric Provider</string>
     <string name="setup_download_provider_summary">Download the LyricProvider for your music app from GitHub</string>
     <string name="setup_download_superlyric">Download SuperLyric Module</string>
     <string name="setup_download_superlyric_summary">Install and enable this module in LSPosed</string>
-    <string name="setup_no_dependency">LyricInfo is recommended</string>
     <string name="setup_no_dependency_summary">Most mainstream music apps do not output lyric metadata; skip it only when the app provides the metadata itself</string>
-    <string name="setup_completion_lyricon">Enable HyperLyric and LyricProvider modules in LSPosed, then restart SystemUI and your music app</string>
-    <string name="setup_completion_superlyric">Please enable the SuperLyric module in LSPosed, then restart your phone</string>
-    <string name="setup_completion_lyricinfo">LyricInfo is recommended: enable it in LSPosed, select your music app, and restart the music app; skip LyricInfo when the app provides lyric metadata itself</string>
     <string name="no_lyric_data">No lyric data</string>
 
     <string name="title_lyric_enhancement">Lyric Enhancement</string>
@@ -728,13 +738,13 @@
     <string name="summary_amll_ttml">Fetch high-quality word-level lyrics (background vocals/translation/roma) from the AMLL TTML database; falls back to the current lyric source on miss</string>
     <string name="summary_lyric_enhancement_unavailable">This lyric enhancement is currently unavailable</string>
     <string name="title_ai_settings">AI Settings</string>
-    <string name="title_lyric_enhancement_basic_settings">Basic Settings</string>
-    <string name="title_lyric_enhancement_advanced_settings">Advanced Settings</string>
     <string name="title_lyric_enhancement_cache">Cache</string>
 <string name="label_lyric_enhancement_cache_count">Cached Songs</string>
 <string name="label_lyric_enhancement_cache_size">Storage Used</string>
 <string name="unit_lyric_enhancement_cache_songs">%1$d</string>
     <string name="title_lyric_enhancement_cache_manage">Manage Cache</string>
+    <string name="title_lyric_enhancement_cache_limit">Cache Limit</string>
+    <string name="summary_lyric_enhancement_cache_limit">Removes oldest entries when exceeded</string>
     <string name="summary_lyric_enhancement_cache_manage">View and delete the cache for individual songs</string>
     <string name="toast_lyric_enhancement_cache_failed">Failed to clear cache</string>
     <string name="toast_lyric_enhancement_cache_unavailable">Xposed service is unavailable; restart SystemUI and try again</string>
@@ -746,7 +756,7 @@
     <string name="label_ai_translation_cache_model">Translation model</string>
     <string name="lyric_enhancement_cache_loading">Reading cache…</string>
     <string name="lyric_enhancement_cache_empty">No cache entries</string>
-    <string name="lyric_enhancement_cache_retry">Reload</string>
+    <string name="lyric_enhancement_cache_unavailable">Xposed service unavailable</string>
     <string name="lyric_enhancement_cache_unknown_artist">Unknown artist</string>
     <string name="lyric_enhancement_cache_unknown_value">Unknown</string>
     <string name="title_lyric_enhancement_cache_delete_entry">Delete Cache</string>
@@ -779,9 +789,9 @@
     <string name="title_ai_translation_temperature">temperature</string>
     <string name="title_ai_translation_top_p">top_p</string>
     <string name="title_ai_translation_max_tokens">max_tokens</string>
-    <string name="label_ai_translation_temperature">Input range: 0–2</string>
-    <string name="label_ai_translation_top_p">Input range: 0–1</string>
-    <string name="label_ai_translation_max_tokens">Input range: 0–2147483647</string>
+    <string name="label_ai_translation_temperature">Range: 0 ~ 2</string>
+    <string name="label_ai_translation_top_p">Range: 0 ~ 1</string>
+    <string name="label_ai_translation_max_tokens">Range: 0 ~ 2147483647</string>
     <string name="summary_ai_translation_temperature">Input range: 0–2</string>
     <string name="summary_ai_translation_top_p">Input range: 0–1</string>
     <string name="summary_ai_translation_max_tokens">Input range: 0–2147483647</string>
@@ -810,7 +820,6 @@
     <string name="open_link_failed">Unable to open the link correctly. Please visit it manually.</string>
     <string name="copy_link">Copy</string>
 
-    <string name="open_system_settings_failed">Unable to open system settings. Please open them manually.</string>
 
     <string name="title_ui_style">UI style</string>
     <string name="ui_style_follow_system">Follow system</string>

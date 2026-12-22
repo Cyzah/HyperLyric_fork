@@ -81,7 +81,7 @@ internal class TextDrawer {
     val isRainbowHl get() = hlColors.size > 1
 
     /**
-     * 未演唱（背景色）部分的绝对不透明度：0f 完全透明，1f 与已演唱颜色一致。
+     * 未演唱（背景色）部分的绝对不透明度：0.00 完全透明，1.00 与已演唱颜色一致。
      *
      * 变化时重建烘好 alpha 的背景色并清空 shader 缓存，绘制期不再做任何换算。
      */
@@ -99,7 +99,7 @@ internal class TextDrawer {
         }
 
     /**
-     * 已演唱（高亮色）部分的绝对不透明度：0f 完全透明，1f 保持高亮色原样。
+     * 已演唱（高亮色）部分的绝对不透明度：0.00 完全透明，1.00 为完全不透明（保持高亮色原样）。
      *
      * 变化时重建烘好 alpha 的高亮色并清空 shader 缓存，绘制期不再做任何换算。
      */
@@ -260,7 +260,7 @@ internal class TextDrawer {
                 return@withSave
             }
 
-            if (!charMotionEnabled && !isRainbowBg && !isRainbowHl && highlightWidth > 0f) {
+            if (!isRainbowBg && !isRainbowHl && highlightWidth > 0f) {
                 if (highlightWidth >= model.width) {
                     hlPaint.shader = null
                     hlPaint.color = blendSrcOver(effectiveHlColors[0], effectiveBgColors[0])
@@ -277,13 +277,26 @@ internal class TextDrawer {
                             hlColor = effectiveHlColors[0]
                         )
                         hlPaint.alpha = 255
-                        canvas.drawText(model.wordText, 0f, y, hlPaint)
+                        if (charMotionEnabled) {
+                            drawAnimatedUnits(
+                                canvas,
+                                model,
+                                highlightWidth,
+                                visibleStart,
+                                visibleEnd,
+                                motionClipBottom,
+                                y,
+                                hlPaint
+                            )
+                        } else {
+                            canvas.drawText(model.wordText, 0f, y, hlPaint)
+                        }
                         return@withSave
                     }
                 }
             }
 
-            // 未演唱部分按 unsungOpacity 的绝对值绘制：透明度已烘进 effectiveBgColors。
+            // 未演唱部分按 unsungOpacity 的绝对值绘制：不透明度已烘进 effectiveBgColors。
             // 单色由画笔颜色承载 alpha；彩虹渐变由 shader 颜色承载 alpha，此时画笔 alpha 必须保持
             // 255，否则绘制时画笔 alpha 会与 shader 输出 alpha 再相乘一次（0.5 会变成 0.25）。
             if (isRainbowBg) {
@@ -341,7 +354,7 @@ internal class TextDrawer {
                     }
                     canvas.clipRect(0f, 0f, highlightClipEnd, clipBottom)
 
-                    // 已演唱部分按 sungOpacity 的绝对值绘制：透明度已烘进 effectiveHlColors。
+                    // 已演唱部分按 sungOpacity 的绝对值绘制：不透明度已烘进 effectiveHlColors。
                     // 与未演唱侧同一规则——用 shader 时 alpha 由 shader 颜色承载、画笔 alpha
                     // 保持 255；纯色时 alpha 写进画笔颜色，避免绘制时再相乘一次。
                     if (hasFeather) {
@@ -397,6 +410,47 @@ internal class TextDrawer {
         }
     }
 
+    private var animBatchStart = -1
+    private var animBatchEnd = -1
+    private var animBatchDrawX = 0f
+    private var animBatchLiftY = 0f
+
+    private fun flushAnimatedBatch(canvas: Canvas, fullText: String, baselineY: Float, paint: TextPaint) {
+        if (animBatchStart >= 0 && animBatchEnd > animBatchStart) {
+            canvas.drawText(
+                fullText,
+                animBatchStart,
+                animBatchEnd,
+                animBatchDrawX,
+                baselineY + animBatchLiftY,
+                paint
+            )
+        }
+        animBatchStart = -1
+        animBatchEnd = -1
+    }
+
+    private fun emitAnimatedUnit(
+        canvas: Canvas,
+        fullText: String,
+        baselineY: Float,
+        paint: TextPaint,
+        globalStart: Int,
+        globalEnd: Int,
+        drawX: Float,
+        liftY: Float
+    ) {
+        if (animBatchStart >= 0 && globalStart == animBatchEnd && abs(liftY - animBatchLiftY) < 0.01f) {
+            animBatchEnd = globalEnd
+        } else {
+            flushAnimatedBatch(canvas, fullText, baselineY, paint)
+            animBatchStart = globalStart
+            animBatchEnd = globalEnd
+            animBatchDrawX = drawX
+            animBatchLiftY = liftY
+        }
+    }
+
     private fun drawAnimatedUnits(
         canvas: Canvas,
         model: LyricModel,
@@ -407,84 +461,119 @@ internal class TextDrawer {
         baselineY: Float,
         paint: TextPaint
     ) {
-        if (clipStart >= clipEnd) return
-        val canBatch = canBatchTextRuns(paint)
-        var wordStart = 0
-        val text = model.wordText
-        model.words.forEach { word ->
-            val textStart = wordStart
-            wordStart += word.text.length
-            if (word.animatedInkEnd <= clipStart || word.animatedInkStart >= clipEnd) return@forEach
-            val motionSpec = word.motionSpec()
-            if (!motionSpec.animateByChar) {
-                drawAnimatedTextUnit(
-                    canvas = canvas,
-                    text = word.text,
-                    start = 0,
-                    end = word.text.length,
-                    drawX = word.startPosition,
-                    advanceEnd = word.endPosition,
-                    inkStart = word.startPosition + word.inkStartOffset,
-                    inkEnd = word.startPosition + word.inkEndOffset,
-                    motionStart = word.startPosition,
-                    motionEnd = word.endPosition,
-                    highlightWidth = highlightWidth,
-                    clipStart = clipStart,
-                    clipEnd = clipEnd,
-                    clipBottom = clipBottom,
-                    baselineY = baselineY,
-                    paint = paint,
-                    motionSpec = motionSpec,
-                    lineText = text,
-                    lineTextStart = textStart,
-                    canBatch = false
-                )
-                return@forEach
-            }
+        if (clipEnd <= clipStart) return
+        val fullText = model.wordText
+        if (fullText.isEmpty()) return
 
-            val evenMotionWidth = if (motionSpec.distributeCharsEvenly) {
-                word.textWidth / word.chars.size.coerceAtLeast(1)
-            } else {
-                0f
-            }
-            for (i in word.chars.indices) {
-                val charStart = word.charStartPositions[i]
-                val charEnd = word.charEndPositions[i]
-                val motionStart = if (motionSpec.distributeCharsEvenly) {
-                    word.startPosition + evenMotionWidth * i
-                } else {
-                    charStart
+        animBatchStart = -1
+        animBatchEnd = -1
+        val canBatchStableRuns = canBatchTextRuns(paint)
+
+        canvas.withSave {
+            clipRect(clipStart, 0f, clipEnd, clipBottom)
+
+            var wordCharOffset = 0
+            for (word in model.words) {
+                val wordLen = word.text.length
+                val currentWordOffset = wordCharOffset
+                wordCharOffset += wordLen
+                if (wordLen == 0) continue
+
+                if (word.animatedInkEnd <= clipStart || word.animatedInkStart >= clipEnd) {
+                    drawStableTextRun(canvas, fullText, clipBottom, baselineY, paint)
+                    flushAnimatedBatch(canvas, fullText, baselineY, paint)
+                    continue
                 }
-                val motionEnd = if (motionSpec.distributeCharsEvenly) {
-                    motionStart + evenMotionWidth
-                } else {
-                    charEnd
+
+                val motionSpec = word.motionSpec()
+                if (!motionSpec.animateByChar) {
+                    val inkStart = word.startPosition + word.inkStartOffset
+                    val inkEnd = word.startPosition + word.inkEndOffset
+                    if (inkEnd <= clipStart || inkStart >= clipEnd) {
+                        drawStableTextRun(canvas, fullText, clipBottom, baselineY, paint)
+                        flushAnimatedBatch(canvas, fullText, baselineY, paint)
+                        continue
+                    }
+                    val liftY = computeUnitLift(
+                        highlightWidth,
+                        word.startPosition,
+                        word.endPosition,
+                        paint.textSize,
+                        motionSpec
+                    )
+                    drawStableTextRun(canvas, fullText, clipBottom, baselineY, paint)
+                    emitAnimatedUnit(
+                        canvas,
+                        fullText,
+                        baselineY,
+                        paint,
+                        currentWordOffset,
+                        currentWordOffset + wordLen,
+                        word.startPosition,
+                        liftY
+                    )
+                    continue
                 }
-                drawAnimatedTextUnit(
-                    canvas = canvas,
-                    text = word.text,
-                    start = i,
-                    end = i + 1,
-                    drawX = charStart,
-                    advanceEnd = charEnd,
-                    inkStart = charStart + word.charInkStartOffsets[i],
-                    inkEnd = charStart + word.charInkEndOffsets[i],
-                    motionStart = motionStart,
-                    motionEnd = motionEnd,
-                    highlightWidth = highlightWidth,
-                    clipStart = clipStart,
-                    clipEnd = clipEnd,
-                    clipBottom = clipBottom,
-                    baselineY = baselineY,
-                    paint = paint,
-                    motionSpec = motionSpec,
-                    lineText = text,
-                    lineTextStart = textStart + i,
-                    canBatch = canBatch
-                )
+
+                val evenMotionWidth = if (motionSpec.distributeCharsEvenly) {
+                    word.textWidth / word.chars.size.coerceAtLeast(1)
+                } else {
+                    0f
+                }
+                for (i in word.chars.indices) {
+                    val charStart = word.charStartPositions[i]
+                    val inkStart = charStart + word.charInkStartOffsets[i]
+                    val inkEnd = charStart + word.charInkEndOffsets[i]
+                    if (inkEnd <= clipStart || inkStart >= clipEnd) {
+                        drawStableTextRun(canvas, fullText, clipBottom, baselineY, paint)
+                        flushAnimatedBatch(canvas, fullText, baselineY, paint)
+                        continue
+                    }
+                    val charEnd = word.charEndPositions[i]
+                    val motionStart = if (motionSpec.distributeCharsEvenly) {
+                        word.startPosition + evenMotionWidth * i
+                    } else {
+                        charStart
+                    }
+                    val motionEnd = if (motionSpec.distributeCharsEvenly) {
+                        motionStart + evenMotionWidth
+                    } else {
+                        charEnd
+                    }
+                    val liftY = computeUnitLift(
+                        highlightWidth,
+                        motionStart,
+                        motionEnd,
+                        paint.textSize,
+                        motionSpec
+                    )
+                    val charIndex = currentWordOffset + i
+                    if (canBatchStableRuns &&
+                        isStableTextRunUnit(fullText[charIndex], liftY, inkStart, inkEnd, clipStart, clipEnd)
+                    ) {
+                        flushAnimatedBatch(canvas, fullText, baselineY, paint)
+                        if (!stableTextRun.canAppend(charIndex, charStart)) {
+                            drawStableTextRun(canvas, fullText, clipBottom, baselineY, paint)
+                        }
+                        stableTextRun.append(charIndex, charStart, charEnd, inkStart, inkEnd)
+                        continue
+                    }
+                    drawStableTextRun(canvas, fullText, clipBottom, baselineY, paint)
+                    emitAnimatedUnit(
+                        canvas,
+                        fullText,
+                        baselineY,
+                        paint,
+                        charIndex,
+                        charIndex + 1,
+                        charStart,
+                        liftY
+                    )
+                }
             }
+            drawStableTextRun(canvas, fullText, clipBottom, baselineY, paint)
+            flushAnimatedBatch(canvas, fullText, baselineY, paint)
         }
-        drawStableTextRun(canvas, text, clipBottom, baselineY, paint)
     }
 
     private fun canBatchTextRuns(paint: TextPaint): Boolean {
@@ -499,56 +588,6 @@ internal class TextDrawer {
                     typeface == Typeface.create(Typeface.DEFAULT, typeface.weight, typeface.isItalic)
         }
         return isSystemRunTypeface
-    }
-
-    private fun drawAnimatedTextUnit(
-        canvas: Canvas,
-        text: String,
-        start: Int,
-        end: Int,
-        drawX: Float,
-        advanceEnd: Float,
-        inkStart: Float,
-        inkEnd: Float,
-        motionStart: Float,
-        motionEnd: Float,
-        highlightWidth: Float,
-        clipStart: Float,
-        clipEnd: Float,
-        clipBottom: Float,
-        baselineY: Float,
-        paint: TextPaint,
-        motionSpec: MotionSpec,
-        lineText: String,
-        lineTextStart: Int,
-        canBatch: Boolean
-    ) {
-        if (inkEnd <= clipStart || inkStart >= clipEnd) return
-
-        val visibleLeft = inkStart.coerceAtLeast(clipStart)
-        val visibleRight = inkEnd.coerceAtMost(clipEnd)
-        val liftY = computeUnitLift(
-            highlightWidth,
-            motionStart,
-            motionEnd,
-            paint.textSize,
-            motionSpec
-        )
-
-        if (canBatch && isStableTextRunUnit(text[start], liftY, inkStart, inkEnd, clipStart, clipEnd)) {
-            if (!stableTextRun.canAppend(lineTextStart, drawX)) {
-                drawStableTextRun(canvas, lineText, clipBottom, baselineY, paint)
-            }
-            stableTextRun.append(lineTextStart, drawX, advanceEnd, inkStart, inkEnd)
-            return
-        }
-
-        drawStableTextRun(canvas, lineText, clipBottom, baselineY, paint)
-
-        canvas.withSave {
-            clipRect(visibleLeft, 0f, visibleRight, clipBottom)
-            drawText(text, start, end, drawX, baselineY + liftY, paint)
-        }
     }
 
     private fun drawStableTextRun(
@@ -583,7 +622,6 @@ internal class TextDrawer {
             run.clear()
         }
     }
-
     private fun computeUnitLift(
         highlightWidth: Float,
         unitStart: Float,
@@ -602,7 +640,8 @@ internal class TextDrawer {
 
         val phase = ((highlightWidth - transitionStart) / transitionLength)
             .coerceIn(0f, 1f)
-        return maxOffset * (1f - phase)
+        val easedPhase = LIFT_EASING.solve(phase)
+        return maxOffset * (1f - easedPhase)
     }
 
     private fun WordModel.motionSpec(): MotionSpec =
@@ -792,10 +831,11 @@ internal class TextDrawer {
             1f
         )
 
+        val LIFT_EASING = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
         const val DEFAULT_CJK_LIFT_FACTOR = 0.12f
-        const val DEFAULT_CJK_WAVE_FACTOR = 0.9f
+        const val DEFAULT_CJK_WAVE_FACTOR = 1.35f
         const val DEFAULT_LATIN_LIFT_FACTOR = 0.12f
-        const val DEFAULT_LATIN_WAVE_FACTOR = 0.8f
+        const val DEFAULT_LATIN_WAVE_FACTOR = 1.25f
     }
 }
 

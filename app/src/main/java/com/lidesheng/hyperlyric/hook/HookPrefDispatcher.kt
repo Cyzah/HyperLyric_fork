@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
+import com.lidesheng.hyperlyric.common.GeekModePolicy
 import com.lidesheng.hyperlyric.common.RootConstants
 import com.lidesheng.hyperlyric.common.StatusBarLyricPreferences
 import com.lidesheng.hyperlyric.common.UIConstants
@@ -13,6 +14,7 @@ import com.lidesheng.hyperlyric.root.island.config.IslandSlotRuntimeConfigReader
 import com.lidesheng.hyperlyric.root.island.effects.album.IslandAlbumCoverStyleHooker
 import com.lidesheng.hyperlyric.root.island.effects.color.IslandMusicWaveColorHooker
 import com.lidesheng.hyperlyric.root.island.effects.color.StatusBarTextColorHooker
+import com.lidesheng.hyperlyric.root.island.renderer.BaseIslandRenderer
 import com.lidesheng.hyperlyric.root.island.renderer.IslandSettingsRefreshCoordinator
 import com.lidesheng.hyperlyric.root.island.renderer.SystemUiLyricRenderer
 import com.lidesheng.hyperlyric.root.source.LyriconSource
@@ -83,6 +85,18 @@ internal class HookPrefDispatcher(
             RootConstants.KEY_HOOK_NO_LYRICS_LYRIC_BEHAVIOR,
             RootConstants.KEY_HOOK_TAIL_TIMEOUT_BEHAVIOR,
             RootConstants.KEY_HOOK_TAIL_TIMEOUT_DELAY_SECONDS -> handleTailTimeoutChange(key)
+            RootConstants.KEY_HOOK_PLACEHOLDER_MIN_DURATION_SECONDS -> {
+                val seconds = GeekModePolicy.readEffectivePlaceholderMinDurationSeconds(prefs)
+                refreshLyricIfChanged("占位符时长设置未变化") {
+                    LyriconDataBridge.updatePlaceholderMinDurationSeconds(seconds)
+                }
+            }
+            RootConstants.KEY_HOOK_LONG_INTERLUDE_MIN_GAP_SECONDS -> {
+                val seconds = GeekModePolicy.readEffectiveLongInterludeMinGapSeconds(prefs)
+                refreshLyricIfChanged("长间奏时长设置未变化") {
+                    LyriconDataBridge.updateLongInterludeMinGapSeconds(seconds)
+                }
+            }
             RootConstants.KEY_HOOK_AMLL_TTML_SHOW_AUTHOR -> {
                 val enabled = prefs.getBoolean(key, RootConstants.DEFAULT_HOOK_AMLL_TTML_SHOW_AUTHOR)
                 refreshLyricIfChanged("歌词作者署名行设置未变化") {
@@ -125,6 +139,25 @@ internal class HookPrefDispatcher(
             RootConstants.KEY_HOOK_ISLAND_MUSIC_INFO_HIDE_TITLE_ALIAS -> {
                 mainHandler.post {
                     SystemUiLyricRenderer.updateMetadata()
+                }
+            }
+            RootConstants.KEY_HOOK_GEEK_SETTINGS_ACTIVE -> {
+                lyriconSource.onPreferenceChanged(key)
+                handleTailTimeoutChange(key)
+                val placeholderSeconds = GeekModePolicy.readEffectivePlaceholderMinDurationSeconds(prefs)
+                val interludeSeconds = GeekModePolicy.readEffectiveLongInterludeMinGapSeconds(prefs)
+                mainHandler.post {
+                    LyriconDataBridge.updatePlaceholderMinDurationSeconds(placeholderSeconds)
+                    LyriconDataBridge.updateLongInterludeMinGapSeconds(interludeSeconds)
+                    IslandSettingsRefreshCoordinator.request()
+                    SystemUiLyricRenderer.updateMetadata()
+                    BaseIslandRenderer.updateTextColors()
+                    StatusBarLyricRenderer.onPreferenceChanged()
+                }
+            }
+            RootConstants.KEY_HOOK_ISLAND_ADAPTIVE_BG_TONE -> {
+                mainHandler.post {
+                    BaseIslandRenderer.updateTextColors()
                 }
             }
             RootConstants.KEY_HOOK_TEXT_COLOR_STYLE -> {
@@ -180,12 +213,7 @@ internal class HookPrefDispatcher(
     }
 
     private fun handleTailTimeoutChange(key: String) {
-        val tailDelaySeconds = RootConstants.normalizeTailTimeoutDelaySeconds(
-            prefs.getInt(
-                RootConstants.KEY_HOOK_TAIL_TIMEOUT_DELAY_SECONDS,
-                RootConstants.DEFAULT_HOOK_TAIL_TIMEOUT_DELAY_SECONDS
-            )
-        )
+        val tailDelaySeconds = GeekModePolicy.readEffectiveTailTimeoutDelaySeconds(prefs)
         val tailBehavior = RootConstants.normalizeTailTimeoutBehavior(
             prefs.getInt(
                 RootConstants.KEY_HOOK_TAIL_TIMEOUT_BEHAVIOR,
@@ -246,9 +274,8 @@ internal class HookPrefDispatcher(
             RootConstants.KEY_HOOK_NO_LYRICS_LYRIC_BEHAVIOR,
             RootConstants.KEY_HOOK_TAIL_TIMEOUT_BEHAVIOR,
             RootConstants.KEY_HOOK_TAIL_TIMEOUT_DELAY_SECONDS,
-            RootConstants.KEY_HOOK_ISLAND_GLOW_EXTRACT_COLOR,
+            RootConstants.KEY_HOOK_ISLAND_GLOW_COLOR_MODE,
             RootConstants.KEY_HOOK_ISLAND_PROGRESS_GLOW,
-            RootConstants.KEY_HOOK_ISLAND_PROGRESS_GRADIENT,
             RootConstants.KEY_HOOK_TEXT_SIZE,
             RootConstants.KEY_HOOK_TEXT_SIZE_RATIO,
             RootConstants.KEY_HOOK_MULTI_LINE_SCALE,
@@ -297,6 +324,20 @@ internal class HookPrefDispatcher(
             RootConstants.KEY_HOOK_WORD_MOTION_LATIN_WAVE,
             RootConstants.KEY_HOOK_WORD_HIGHLIGHT_UNSUNG_OPACITY,
             RootConstants.KEY_HOOK_WORD_HIGHLIGHT_SUNG_OPACITY,
+            RootConstants.KEY_HOOK_PRIMARY_TEXT_OPACITY,
+            RootConstants.KEY_HOOK_SECONDARY_TEXT_OPACITY,
+            RootConstants.KEY_HOOK_PRIMARY_TEXT_OPACITY_DARK_BG,
+            RootConstants.KEY_HOOK_PRIMARY_TEXT_OPACITY_LIGHT_BG,
+            RootConstants.KEY_HOOK_SECONDARY_TEXT_OPACITY_DARK_BG,
+            RootConstants.KEY_HOOK_SECONDARY_TEXT_OPACITY_LIGHT_BG,
+            RootConstants.KEY_HOOK_PRIMARY_TEXT_COLOR,
+            RootConstants.KEY_HOOK_SECONDARY_TEXT_COLOR,
+            RootConstants.KEY_HOOK_PRIMARY_TEXT_COLOR_DARK_BG,
+            RootConstants.KEY_HOOK_PRIMARY_TEXT_COLOR_LIGHT_BG,
+            RootConstants.KEY_HOOK_SECONDARY_TEXT_COLOR_DARK_BG,
+            RootConstants.KEY_HOOK_SECONDARY_TEXT_COLOR_LIGHT_BG,
+            RootConstants.KEY_HOOK_PRIMARY_TEXT_COLOR_STYLE,
+            RootConstants.KEY_HOOK_SECONDARY_TEXT_COLOR_STYLE,
         )
     }
 }

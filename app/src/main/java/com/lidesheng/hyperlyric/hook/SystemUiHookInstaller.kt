@@ -2,6 +2,8 @@ package com.lidesheng.hyperlyric.hook
 
 import android.app.Application
 import android.content.SharedPreferences
+import com.lidesheng.hyperlyric.common.GeekModePolicy
+import com.lidesheng.hyperlyric.common.RootConstants
 import com.lidesheng.hyperlyric.common.StatusBarLyricPreferences
 import com.lidesheng.hyperlyric.root.UnlockFocusWhitelist
 import com.lidesheng.hyperlyric.root.UnlockIslandWhitelist
@@ -20,9 +22,9 @@ import com.lidesheng.hyperlyric.root.mediacard.island.switcher.IslandMediaSessio
 import com.lidesheng.hyperlyric.root.mediacard.notification.NotificationMediaAmbientFlowHooker
 import com.lidesheng.hyperlyric.root.mediacard.notification.NotificationMediaCoverStyleHooker
 import com.lidesheng.hyperlyric.root.mediacard.notification.switcher.NotificationMediaSingleCardSwitcherHooker
+import com.lidesheng.hyperlyric.root.island.renderer.BaseIslandRenderer
 import com.lidesheng.hyperlyric.root.island.renderer.SystemUiLyricRenderer
 import com.lidesheng.hyperlyric.root.statusbar.StatusBarLyricHooker
-import com.lidesheng.hyperlyric.root.statusbar.StatusBarLyricMiPlayLauncher
 import com.lidesheng.hyperlyric.root.statusbar.StatusBarLyricRenderer
 import com.lidesheng.hyperlyric.root.utils.HookLogger
 import io.github.libxposed.api.XposedInterface.Chain
@@ -142,10 +144,17 @@ internal object SystemUiHookInstaller {
         }
         StatusBarTextColorHooker.setBackgroundToneChangedListener {
             StatusBarLyricRenderer.updateCoverPaletteForBackgroundChange()
+            if (GeekModePolicy.isActive(prefs) &&
+                prefs.getBoolean(
+                    RootConstants.KEY_HOOK_ISLAND_ADAPTIVE_BG_TONE,
+                    RootConstants.DEFAULT_HOOK_ISLAND_ADAPTIVE_BG_TONE
+                )
+            ) {
+                BaseIslandRenderer.updateTextColors()
+            }
         }
         StatusBarTextColorHooker.hook(module, classLoader)
         StatusBarLyricHooker.hook(module, classLoader)
-        StatusBarLyricMiPlayLauncher.hook(module, classLoader)
     }
 
     private fun installSuperIslandLifecycleHooks(

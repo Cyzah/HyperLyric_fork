@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">HyperLyric</string>
-    <string name="app_description">为小米设备带来系统级歌词</string>
+    <string name="app_description">为小米 HyperOS 3/4 带来系统级歌词</string>
     <string name="label_lyric_listener_service">获取媒体信息权限</string>
     <string name="label_lyric_enable_service">HyperLyric媒体信息监听</string>
 
@@ -17,14 +17,12 @@
     <string name="dialog_restart_summary">重启后也要重启音乐软件哦</string>
     <string name="cancel">取消</string>
     <string name="confirm">确认</string>
+    <string name="reset">重置</string>
     <string name="toast_no_root">应用未获取root权限</string>
     <string name="title_basic_features">基础功能</string>
-    <string name="title_super_island_lyrics">小米超级岛歌词</string>
-    <string name="summary_super_island_lyrics">仅支持已安装LSPosed v2.0的HyperOS 3设备</string>
     <string name="title_dynamic_island_lyrics">通知型灵动岛歌词</string>
     <string name="summary_dynamic_island_lyrics">利用通知实现灵动岛歌词效果，适用于无root设备</string>
     <string name="title_special_features">特殊功能</string>
-    <string name="title_restart_ui">重启系统界面</string>
     <string name="title_remove_focus_whitelist">移除焦点通知白名单</string>
     <string name="summary_remove_focus_whitelist">不要和其他模块的相同功能冲突使用</string>
     <string name="title_remove_island_whitelist">移除下拉小窗白名单</string>
@@ -60,14 +58,11 @@
 <string name="title_theme_settings">主题设置</string>
 <string name="title_theme_follow_system">跟随系统</string>
 <string name="title_theme_enable_monet">莫奈色</string>
-    <string name="theme_system">跟随系统</string>
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
-    <string name="theme_system_monet">跟随系统（莫奈）</string>
-    <string name="theme_light_monet">浅色（莫奈）</string>
-    <string name="theme_dark_monet">深色（莫奈）</string>
-    <string name="title_theme">主题颜色</string>
     <string name="title_app_language">应用显示语言</string>
+    <string name="title_app_icon">桌面图标</string>
+    <string name="title_app_icon_monet">莫奈色</string>
     <string name="language_system">跟随系统</string>
     <string name="language_simplified_chinese">简体中文</string>
     <string name="language_english">English</string>
@@ -86,6 +81,14 @@
     <string name="title_enable_blur">模糊效果</string>
     <string name="title_exclude_from_recents">隐藏后台卡片</string>
     <string name="title_hide_launcher_icon">隐藏桌面图标</string>
+    <string name="title_geek_mode">极客模式</string>
+    <string name="summary_geek_mode_contents">开启后显示以下细项设置：\n\n文字样式：主副行颜色与不透明度、深浅背景自适应\n逐字歌词：不透明度、上浮与波长系数\n歌词显示：仅显示翻译/罗马音、对调位置、尾奏超时时长、占位符时长、长间奏时长\n音乐信息：隐藏歌名别名、字段连接符\n状态栏：图标插入位置、布局插入位置、显示内容、图标间距、歌词内边距\n超级岛：左右内边距、动态长度判断基准\n多媒体卡片：通知中心与超级岛卡片数量上限\n歌词源：Lyricon 时间偏移\n歌词增强：AI 翻译温度、Top-P、词元最大值、AMLL 与 AI 翻译缓存上限</string>
+    <string name="dialog_disable_geek_mode_title">关闭极客模式</string>
+    <string name="dialog_disable_geek_mode_summary">检测到进阶配置中有非默认值，是否重置为默认？</string>
+    <string name="action_keep">保留</string>
+    <string name="action_keep_active">保留并生效</string>
+    <string name="action_keep_inactive">保留但不生效</string>
+    <string name="action_reset">重置</string>
     <string name="title_hide_home_poetry_card">隐藏主页诗词卡片</string>
     <string name="title_config_management">配置管理</string>
     <string name="toast_restore_empty">文件内容为空</string>
@@ -99,7 +102,7 @@
     <string name="title_lyric_type">歌词类型</string>
     <string name="option_lyric_type_super_island">超级岛歌词</string>
     <string name="option_lyric_type_status_bar">状态栏歌词</string>
-    <string name="title_lyric_settings">歌词设置</string>
+    <string name="title_lyric_settings">系统歌词</string>
     <string name="title_lyric_source">歌词源</string>
     <string name="disable_builtin_lyricon_central_title">禁用内置 Lyricon Central</string>
     <string name="hot_reload_succeeded">系统界面已热重载</string>
@@ -111,7 +114,7 @@
     <string name="title_status_bar_lyric_insertion_order">插入位置</string>
     <string name="option_status_bar_lyric_before_clock">时钟之前</string>
     <string name="option_status_bar_lyric_after_clock">时钟之后</string>
-    <string name="title_status_bar_lyric_icon">歌词图标</string>
+    <string name="title_status_bar_lyric_icon">音乐图标</string>
     <string name="title_status_bar_lyric_icon_style">样式</string>
     <string name="option_status_bar_lyric_icon_music_cover">音乐封面</string>
     <string name="option_status_bar_lyric_icon_circle_cover">圆形音乐封面</string>
@@ -122,13 +125,13 @@
     <string name="option_status_bar_lyric_icon_after_lyric">歌词之后</string>
     <string name="title_status_bar_lyric_icon_size">图标大小</string>
     <string name="format_status_bar_lyric_icon_size">%1$d dp</string>
-    <string name="label_status_bar_lyric_icon_size_range">范围：%1$d–%2$d dp</string>
+    <string name="label_status_bar_lyric_icon_size_range">范围：%1$d ~ %2$d dp</string>
     <string name="title_status_bar_lyric_icon_spacing">图标与歌词间距</string>
-    <string name="label_status_bar_lyric_icon_spacing_range">范围：%1$d–%2$d dp</string>
+    <string name="label_status_bar_lyric_icon_spacing_range">范围：%1$d ~ %2$d dp</string>
     <string name="title_status_bar_lyric_portrait_width">竖屏时最大宽度</string>
     <string name="title_status_bar_lyric_landscape_width">横屏时最大宽度</string>
     <string name="format_status_bar_lyric_width_value">%1$d dp</string>
-    <string name="label_status_bar_lyric_width_range">范围：%1$d–%2$d dp</string>
+    <string name="label_status_bar_lyric_width_range">范围：%1$d ~ %2$d dp</string>
     <string name="title_status_bar_lyric_padding">歌词内边距</string>
     <string name="summary_status_bar_lyric_padding_values">左 %1$s · 右 %2$s dp</string>
     <string name="summary_status_bar_lyric_padding_dialog">范围：%1$s 至 %2$s dp</string>
@@ -159,7 +162,7 @@
     <string name="option_status_bar_lyric_gesture_toggle_playback">暂停/播放</string>
     <string name="option_status_bar_lyric_gesture_temporary_clock">临时显示时钟</string>
     <string name="option_status_bar_lyric_gesture_open_media_app_freeform">小窗打开媒体应用</string>
-    <string name="option_status_bar_lyric_gesture_open_miplay">打开小米妙播界面</string>
+    <string name="option_status_bar_lyric_gesture_toggle_content_mode">切换歌词/音乐信息</string>
     <string name="option_status_bar_lyric_gesture_temporary_hide_lyric">临时隐藏歌词</string>
     <string name="option_status_bar_lyric_gesture_hide_lyric">隐藏歌词</string>
     <string name="option_status_bar_lyric_gesture_previous_track">上一首</string>
@@ -175,7 +178,7 @@
     <string name="title_notification_center">通知中心</string>
     <string name="title_always_on_display">息屏显示</string>
     <string name="title_disable_media_card_collapsing">禁用媒体卡片折叠</string>
-    <string name="title_notification_media_card_switcher">多媒体卡片切换功能</string>
+    <string name="title_notification_media_card_switcher">多媒体卡片切换</string>
     <string name="summary_notification_media_card_switcher">通知中心媒体卡片</string>
     <string name="title_notification_media_card_switcher_mode">卡片显示模式</string>
     <string name="option_notification_media_card_switcher_single">单卡片视图</string>
@@ -203,6 +206,7 @@
     <string name="option_notification_media_ambient_flow_cover_color">动态流光（封面色）</string>
     <string name="option_media_ambient_flow_custom_full">封面流光</string>
     <string name="option_notification_media_ambient_flow_disabled">禁用（默认）</string>
+    <string name="title_media_remove_ambient_flow_on_pause">暂停时移除流光效果</string>
     <string name="title_notification_media_background_style">卡片背景样式</string>
     <string name="option_notification_media_background_default">默认</string>
     <string name="option_notification_media_background_cover_art">拼贴封面</string>
@@ -247,7 +251,7 @@
     <string name="option_island_media_ambient_flow_default">动态流光（默认）</string>
     <string name="option_island_media_ambient_flow_cover_color">动态流光（封面色）</string>
     <string name="option_island_media_ambient_flow_disabled">禁用</string>
-    <string name="title_lyric_anim">歌词切换动画</string>
+    <string name="title_lyric_anim">歌词动画</string>
     <string name="title_anim_speed">动画速度</string>
     <string name="format_anim_speed">%1$sx</string>
     <string name="title_lyric_provider">歌词提供器</string>
@@ -290,7 +294,7 @@
     <string name="option_click_open_app">打开HyperLyric</string>
     <string name="option_click_open_media">打开正在播放的媒体应用</string>
     <string name="title_show_progress">显示进度条</string>
-    <string name="summary_show_progress">其他系统切勿关闭！仅通过澎湃3设备测试</string>
+    <string name="summary_show_progress">其他系统切勿关闭！仅通过澎湃 3 / 4 设备测试</string>
     <string name="title_progress_color">进度条强调色</string>
     <string name="title_lyric_highlight_color">歌词强调色</string>
     <string name="title_song_info_highlight_color">音乐信息强调色</string>
@@ -349,12 +353,31 @@
     <string name="title_text">文字样式</string>
     <string name="title_basic_style">基础样式</string>
     <string name="title_text_color">文字颜色</string>
+    <string name="title_adaptive_background_tone">深浅背景自适应</string>
     <string name="option_text_color_default">默认</string>
     <string name="option_text_color_cover_color">封面色</string>
     <string name="option_text_color_cover_gradient">封面渐变色</string>
-    <string name="option_text_color_follow_status_bar">跟随状态栏颜色</string>
-    <string name="title_font_style">字体样式</string>
+    <string name="option_text_color_custom">自定义</string>
+    <string name="title_primary_text_style">主行文字</string>
+    <string name="title_secondary_text_style">副行文字</string>
+    <string name="title_text_opacity">不透明度</string>
+    <string name="title_text_color_short">颜色</string>
+    <string name="title_custom_text_color">自定义颜色</string>
+    <string name="title_custom_text_color_dark_bg">深色背景</string>
+    <string name="title_custom_text_color_light_bg">浅色背景</string>
+    <string name="title_primary_text_opacity">主行文字不透明度</string>
+    <string name="title_secondary_text_opacity">副行文字不透明度</string>
+    <string name="label_text_opacity_range">范围：0.00 ~ 1.00</string>
+    <string name="title_primary_text_color">主行文字颜色</string>
+    <string name="title_secondary_text_color">副行文字颜色</string>
+    <string name="label_hex_color">hex</string>
     <string name="title_placeholder_format">占位符格式</string>
+    <string name="title_placeholder_min_duration">占位符时长</string>
+    <string name="label_placeholder_min_duration_range">范围：0 ~ 30 s</string>
+    <string name="summary_placeholder_min_duration">开头无歌词达到此时长显示占位符</string>
+    <string name="title_long_interlude_min_gap">长间奏时长</string>
+    <string name="label_long_interlude_min_gap_range">范围：1 ~ 30 s</string>
+    <string name="summary_long_interlude_min_gap">歌词间隔达到此时长显示倒计时</string>
     <string name="option_placeholder_none">无</string>
     <string name="option_placeholder_title_artist">歌名 - 歌手</string>
     <string name="option_placeholder_title">歌名</string>
@@ -366,8 +389,9 @@
     <string name="title_no_lyrics_lyric_behavior">无歌词/纯音乐歌词行为</string>
     <string name="title_tail_timeout_behavior">尾奏超时行为</string>
     <string name="title_tail_timeout_delay">尾奏超时时长</string>
-    <string name="label_tail_timeout_delay_range">范围：0 ~ 30</string>
+    <string name="label_tail_timeout_delay_range">范围：0 ~ 30 s</string>
     <string name="summary_tail_timeout_delay">输入 n 秒：有结束时间的歌词在最后一句结束后 n 秒触发，只有开始时间的歌词在最后一句开始后 n+5 秒触发。显示 AMLL 词库署名时，尾奏超时至少为 6 秒。</string>
+    <string name="summary_tail_timeout_delay_brief">最后一句结束后，等待一定时间切换</string>
     <string name="option_lyric_behavior_keep">保持不变</string>
     <string name="option_lyric_behavior_music_info">替换为音乐信息</string>
     <string name="option_lyric_behavior_restore_default">回退到默认</string>
@@ -385,12 +409,12 @@
     <string name="title_marquee_metadata_delay">初始滚动延迟</string>
     <string name="title_marquee_metadata_loop">循环间隔</string>
     <string name="title_marquee_metadata_infinite">无限循环</string>
-    <string name="label_marquee_metadata_delay_range">ms 范围：0 ~ 20000</string>
-    <string name="label_marquee_metadata_loop_range">ms 范围：0 ~ 20000</string>
+    <string name="label_marquee_metadata_delay_range">范围：0 ~ 20000 ms</string>
+    <string name="label_marquee_metadata_loop_range">范围：0 ~ 20000 ms</string>
     <string name="title_marquee_delay">初始滚动延迟</string>
-    <string name="label_marquee_delay_range">ms 范围：0 ~ 10000</string>
+    <string name="label_marquee_delay_range">范围：0 ~ 10000 ms</string>
     <string name="title_marquee_loop">循环间隔</string>
-    <string name="label_marquee_loop_range">ms 范围：0 ~ 10000</string>
+    <string name="label_marquee_loop_range">范围：0 ~ 10000 ms</string>
     <string name="title_text_size_ratio">副行文字大小比例</string>
     <string name="label_text_size_ratio_range">范围：0.10 ~ 1.00</string>
     <string name="title_multi_line_scale">多行文字整体大小比例</string>
@@ -413,7 +437,7 @@
     <string name="option_word_reveal_wipe_in">擦入</string>
     <string name="title_lyric_marquee">歌词滚动</string>
     <string name="title_marquee">滚动显示</string>
-    <string name="summary_lyric_marquee">针对没有时间轴的歌词</string>
+    <string name="summary_lyric_marquee">仅针对没时间轴的歌词</string>
     <string name="title_infinite_loop">无限循环</string>
     <string name="title_stop_at_end">结束时在末尾停止</string>
     <string name="title_syllable_relative">相对进度歌词</string>
@@ -421,15 +445,14 @@
     <string name="title_syllable_highlight">模拟逐字歌词</string>
     <string name="title_syllable_line_display">模拟逐行歌词</string>
     <string name="summary_syllable_line_display">将带有字词时间轴的歌词降级为整行时间轴显示</string>
-    <string name="format_percent">%1$d%%</string>
     <string name="format_ms">%1$dms</string>
     <string name="title_double_line_content">双行歌词</string>
     <string name="title_background_vocal">和声</string>
     <string name="title_overlapping_lyric">对唱</string>
     <string name="title_translation">翻译</string>
     <string name="title_roma">罗马音</string>
-    <string name="title_only_secondary_lyric">仅显示副行歌词</string>
-    <string name="title_swap_secondary_lyric">原词和副行歌词对调位置</string>
+    <string name="title_only_secondary_lyric">仅显示翻译/罗马音</string>
+    <string name="title_swap_secondary_lyric">原词和翻译/罗马音对调位置</string>
     <string name="label_custom_font_path">填写字体文件的完整路径</string>
     <string name="title_next_lyric">下一句歌词</string>
     <string name="summary_lyric_content_none">不显示第二行内容</string>
@@ -442,18 +465,16 @@
     <string name="title_word_motion_cjk_wave">中日韩波长系数</string>
     <string name="title_word_motion_latin_lift">拉丁文字上浮系数</string>
     <string name="title_word_motion_latin_wave">拉丁文字波长系数</string>
-    <string name="label_word_motion_lift_range">范围：0 ~ 0.20</string>
-    <string name="label_word_motion_wave_range">范围：0 ~ 2.00</string>
+    <string name="label_word_motion_lift_range">范围：0.00 ~ 0.20</string>
+    <string name="label_word_motion_wave_range">范围：0.00 ~ 2.00</string>
     <string name="title_custom_font">字体</string>
     <string name="summary_default_font">默认</string>
     <string name="title_verbatim_lyric">逐字歌词</string>
     <string name="title_lyric_effects">歌词动效</string>
-    <string name="title_word_highlight_sung_opacity">已演唱歌词不透明度</string>
-    <string name="summary_word_highlight_sung_opacity">0 为完全透明，1 为完全不透明</string>
+    <string name="title_word_highlight_opacity">逐字歌词不透明度</string>
+    <string name="tab_word_highlight_sung">已演唱进度</string>
+    <string name="tab_word_highlight_unsung">未演唱进度</string>
     <string name="label_word_highlight_sung_opacity_range">范围：0.00 ~ 1.00</string>
-    <string name="title_word_highlight_unsung_opacity">未演唱歌词不透明度</string>
-    <string name="summary_word_highlight_unsung_opacity">0 为完全透明，1 与已演唱歌词一致</string>
-    <string name="label_word_highlight_unsung_opacity_range">范围：0.00 ~ 1.00</string>
 
 
     <!-- ———————————————————————— LyricProviderPage ———————————————————————— -->
@@ -533,7 +554,9 @@
     <string name="title_content_layout">内容布局</string>
     <string name="summary_content_layout">音乐信息、歌词布局自定义</string>
     <string name="title_content_layout_music_info">音乐信息</string>
-    <string name="title_content_layout_lyric">歌词</string>
+    <string name="title_content_layout_lyric">歌词显示</string>
+    <string name="title_section_scroll">滚动</string>
+    <string name="title_section_display_behavior">显示行为</string>
     <string name="title_content_layout_alignment">对齐方式</string>
     <string name="content_layout_alignment_left">左对齐</string>
     <string name="content_layout_alignment_center">居中</string>
@@ -595,7 +618,8 @@
     <string name="title_island_modification_scope">超级岛修改范围</string>
     <string name="option_island_modification_scope_all_media">全部媒体超级岛</string>
     <string name="option_island_modification_scope_injected_lyric">已注入歌词的超级岛</string>
-    <string name="title_interaction">交互</string>
+    <string name="title_interaction">交互手势</string>
+    <string name="title_status_bar_lyric_gesture_custom">交互手势自定义</string>
     <string name="title_island_swipe_behavior">超级岛滑动行为</string>
     <string name="option_island_swipe_default">默认</string>
     <string name="option_island_swipe_track_switch">左滑上一首、右滑下一首</string>
@@ -609,7 +633,10 @@
     <string name="option_island_long_press_default">默认</string>
     <string name="option_island_long_press_lyric_share">拖拽分享</string>
     <string name="option_island_long_press_toggle_playback">播放/暂停</string>
-    <string name="title_glow_cover_color">边缘光效封面色</string>
+    <string name="title_glow_cover_color">边缘光效</string>
+    <string name="option_edge_glow_default">默认</string>
+    <string name="option_edge_glow_cover_color">封面色</string>
+    <string name="option_edge_glow_cover_gradient">封面渐变色</string>
     <string name="title_island_progress_glow">边缘光效进度条</string>
     <string name="title_island_progress_style">进度轨道样式</string>
     <string name="title_island_progress_gradient">边缘光效进度条封面渐变色</string>
@@ -635,13 +662,12 @@
     <string name="summary_help_dynamic_island_step_background">2、如果 HyperLyric 被限制后台运行，请授予自启动或后台运行权限</string>
 
     <!-- Super Island Help -->
-    <string name="summary_help_supported_devices">仅支持已安装 LSPosed v2.0+ 的小米设备</string>
+    <string name="summary_help_supported_devices">仅支持已安装 LSPosed v2.0+ 的 HyperOS 3 / 4 设备</string>
     <string name="summary_help_prerequisites">① 在 LSPosed 中启用 HyperLyric，并开启应用内歌词设置启用开关\n② 选择歌词源，安装并启用对应依赖\n③ 按歌词源模块要求在 LSPosed 中勾选对应的音乐软件\n④ 重启系统界面、手机或音乐软件使其生效</string>
     <string name="title_help_lyric_sources">歌词源</string>
     <string name="summary_help_source_lyricon">使用 Lyricon 需要安装对应音乐软件的 LyricProvider。启用相关模块后，重启系统界面和音乐软件。如果没有歌词请检查歌词提供器是否正确传递歌词。</string>
     <string name="summary_help_source_superlyric">只需要安装并启用 SuperLyric。首次注入后重启手机。如果没有歌词，先检查它是否向音乐软件传出了歌词，以及版本是否兼容。</string>
     <string name="summary_help_source_lyricinfo">安装以下任一模块即可，能够将歌词写入系统 MediaSession 元数据；如果音乐软件自身能够输出歌词元数据，则可以不安装。</string>
-    <string name="tag_download_lyricon">下载 Lyricon Central</string>
     <string name="tag_download_providers">下载 LyricProvider</string>
     <string name="tag_download_superlyric">下载 SuperLyric</string>
     <string name="tag_download_lyricinfo">下载 LyricInfo</string>
@@ -682,9 +708,6 @@
     <string name="format_export_failed">导出失败: %1$s</string>
     <string name="tag_lsposed">LSPosed</string>
     <string name="tag_logger">Logger</string>
-    <string name="lsposed_not_found">未找到 LSPosed 日志目录，请确认 LSPosed 已正确安装</string>
-    <string name="format_log_files_not_found">日志目录存在 (%1$s) 但未找到 .log 文件</string>
-    <string name="format_logs_scanned_no_match">已扫描 %1$d 个日志文件，未发现包含 HyperLyric 的记录。\n日志目录: %2$s</string>
     <string name="format_log_read_failed">读取 LSPosed 日志失败: %1$s</string>
     <string name="export_header">========== HyperLyric 调试日志 ==========</string>
     <string name="format_export_time">导出时间: %1$s</string>
@@ -705,30 +728,17 @@
     <string name="setup_app_list_permission_summary">用于统一管理和配置歌词提供器。没有此权限也可以正常使用应用。</string>
     <string name="setup_root_permission_title">Root 权限</string>
     <string name="setup_root_permission_summary">用于在应用内重启系统界面，方便配置生效。没有 Root 权限也可以正常使用应用，但需要手动重启系统界面。</string>
-    <string name="title_select_work_mode">选择应用工作模式</string>
-    <string name="title_grant_permissions">授予必要权限</string>
-    <string name="summary_permission_listener">读取播放状态和音乐信息</string>
-    <string name="summary_permission_post_notification">允许app发送通知以显示歌词</string>
-    <string name="summary_add_whitelist">勾选需要显示歌词的音乐App</string>
     <string name="title_setup_complete">配置完成</string>
     <string name="setup_lyric_settings_title">歌词设置</string>
     <string name="title_disclaimer">免责声明</string>
     <string name="title_disclaimer_notice">温馨提示</string>
     <string name="summary_disclaimer">Hook 模式依赖系统级注入框架运行。\n\n启用后会修改系统界面，可能导致系统界面崩溃、显示异常或其他问题。\n\n请您务必知晓：因使用本模块导致的任何数据遗失或系统故障后果自负，开发者不承担任何直接或间接责任。</string>
-    <string name="setup_completion_dynamic_island">请授予通知监听和发送通知权限后即可使用</string>
 
-    <string name="setup_select_lyric_source">选择歌词源</string>
-    <string name="setup_download_lyric_core">下载 Lyricon Central</string>
-    <string name="setup_download_lyric_core_summary">HyperLyric 6.0 及之后的版本所需，负责管理 LyricProvider 注册和事件分发</string>
     <string name="setup_download_provider">下载歌词提供器</string>
     <string name="setup_download_provider_summary">请前往 GitHub 下载安装与音乐软件对应的 LyricProvider</string>
     <string name="setup_download_superlyric">下载 SuperLyric</string>
     <string name="setup_download_superlyric_summary">请前往 GitHub 下载安装并启用模块</string>
-    <string name="setup_no_dependency">建议安装 LyricInfo</string>
     <string name="setup_no_dependency_summary">主流音乐软件通常不会输出歌词元数据；只有软件自身支持时，才可以不安装</string>
-    <string name="setup_completion_lyricon">请前往 LSPosed 启用 HyperLyric 和 LyricProvider 模块，重启系统界面和音乐软件后即可使用</string>
-    <string name="setup_completion_superlyric">请前往 LSPosed 启用 SuperLyric 模块，重启手机后即可使用</string>
-    <string name="setup_completion_lyricinfo">建议在 LSPosed 中启用 LyricInfo 并勾选音乐软件，重启音乐软件后即可使用；如果软件自身支持歌词元数据，可跳过 LyricInfo</string>
     <string name="no_lyric_data">歌词源无数据</string>
 
     <string name="title_lyric_enhancement">歌词增强</string>
@@ -737,13 +747,13 @@
     <string name="summary_amll_ttml">从 AMLL TTML DataBase 获取高质量逐字歌词（背景人声/翻译/罗马音），未命中时保持当前歌词源</string>
     <string name="summary_lyric_enhancement_unavailable">此歌词增强功能当前不可用</string>
     <string name="title_ai_settings">AI 设置</string>
-    <string name="title_lyric_enhancement_basic_settings">基础设置</string>
-    <string name="title_lyric_enhancement_advanced_settings">高级设置</string>
     <string name="title_lyric_enhancement_cache">缓存</string>
 <string name="label_lyric_enhancement_cache_count">已缓存歌曲</string>
 <string name="label_lyric_enhancement_cache_size">占用空间</string>
 <string name="unit_lyric_enhancement_cache_songs">%1$d 首</string>
     <string name="title_lyric_enhancement_cache_manage">管理缓存</string>
+    <string name="title_lyric_enhancement_cache_limit">缓存上限</string>
+    <string name="summary_lyric_enhancement_cache_limit">超出后自动清理最早的缓存</string>
     <string name="summary_lyric_enhancement_cache_manage">查看并删除单首歌曲的缓存</string>
     <string name="toast_lyric_enhancement_cache_failed">缓存清除失败</string>
     <string name="toast_lyric_enhancement_cache_unavailable">Xposed 服务不可用，请重启 SystemUI 后重试</string>
@@ -755,7 +765,7 @@
     <string name="label_ai_translation_cache_model">翻译模型</string>
     <string name="lyric_enhancement_cache_loading">正在读取缓存…</string>
     <string name="lyric_enhancement_cache_empty">暂无缓存</string>
-    <string name="lyric_enhancement_cache_retry">重新读取</string>
+    <string name="lyric_enhancement_cache_unavailable">Xposed 服务不可用</string>
     <string name="lyric_enhancement_cache_unknown_artist">未知歌手</string>
     <string name="lyric_enhancement_cache_unknown_value">未知</string>
     <string name="title_lyric_enhancement_cache_delete_entry">删除缓存</string>
@@ -788,9 +798,9 @@
     <string name="title_ai_translation_temperature">temperature</string>
     <string name="title_ai_translation_top_p">top_p</string>
     <string name="title_ai_translation_max_tokens">max_tokens</string>
-    <string name="label_ai_translation_temperature">输入范围：0–2</string>
-    <string name="label_ai_translation_top_p">输入范围：0–1</string>
-    <string name="label_ai_translation_max_tokens">输入范围：0–2147483647</string>
+    <string name="label_ai_translation_temperature">范围：0 ~ 2</string>
+    <string name="label_ai_translation_top_p">范围：0 ~ 1</string>
+    <string name="label_ai_translation_max_tokens">范围：0 ~ 2147483647</string>
     <string name="summary_ai_translation_temperature">输入范围：0–2</string>
     <string name="summary_ai_translation_top_p">输入范围：0–1</string>
     <string name="summary_ai_translation_max_tokens">输入范围：0–2147483647</string>
@@ -817,7 +827,6 @@
     <string name="open_link_failed">无法正确打开链接，请手动前往</string>
     <string name="copy_link">复制</string>
 
-    <string name="open_system_settings_failed">无法打开系统设置，请手动前往</string>
 
     <string name="title_ui_style">UI 风格</string>
     <string name="ui_style_follow_system">跟随系统</string>
