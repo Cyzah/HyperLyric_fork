@@ -73,6 +73,10 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
             else -> _model.width
         }
 
+    /** Actual unscaled width occupied on screen (max of both rows when auto-wrapped). */
+    val displayWidth: Float
+        get() = wrappedLayout?.displayWidth ?: lineWidth
+
     // ---- Metadata marquee overrides (called from HyperLyric) ----
     fun setMarqueeSpeed(speed: Float) {
         scrollRenderer.scrollSpeed = speed
@@ -100,7 +104,16 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
 
     val isPlainText: Boolean get() = activeRenderer === scrollRenderer
     val isWordSync: Boolean get() = activeRenderer !== scrollRenderer
-    val isOverflow: Boolean get() = lineWidth > measuredWidth
+    val isOverflow: Boolean
+        get() {
+            val wrapped = wrappedLayout
+            return if (wrapped != null) {
+                val viewportWidth = if (measuredWidth > 0) measuredWidth.toFloat() else wrapped.wrapWidthPx
+                wrapped.isSecondLineOverflowIn(viewportWidth)
+            } else {
+                lineWidth > measuredWidth
+            }
+        }
     val isPlaying: Boolean get() = activeRenderer.isPlaying
     val isFinished: Boolean get() = activeRenderer.isFinished
     val isStarted: Boolean get() = activeRenderer.isStarted
@@ -113,6 +126,96 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
             requestLayout()
             invalidate()
         }
+
+    var autoWrapEnabled: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            updateWrappedLayout()
+            updateFadingEdgeEnabled()
+            relayout()
+            requestLayout()
+            invalidate()
+        }
+
+    var autoWrapMaxWidthPx: Int = 0
+        set(value) {
+            val normalized = value.coerceAtLeast(0)
+            if (field == normalized) return
+            field = normalized
+            updateWrappedLayout()
+            updateFadingEdgeEnabled()
+            relayout()
+            requestLayout()
+            invalidate()
+        }
+
+    var autoWrapSplitWidthPx: Int = 0
+        set(value) {
+            val normalized = value.coerceAtLeast(0)
+            if (field == normalized) return
+            field = normalized
+            updateWrappedLayout()
+            updateFadingEdgeEnabled()
+            relayout()
+            requestLayout()
+            invalidate()
+        }
+
+    private var wrappedLayout: WrappedLineLayout? = null
+    private val secondaryWrapPaint = TextPaintX()
+    private var hasSecondaryWrapStyle = false
+    val isWrappedMultiLine: Boolean get() = wrappedLayout != null
+
+    fun configureSecondaryWrapStyle(
+        text: TextLook,
+        highlight: Highlight,
+        wordHighlight: WordHighlight,
+    ) {
+        hasSecondaryWrapStyle = text.size > 0f
+        secondaryWrapPaint.textSize = if (text.size > 0f) text.size else textPaint.textSize
+        secondaryWrapPaint.applyFont(text.typeface, text.fontVariationSettings)
+        secondaryWrapPaint.shader = null
+        secondaryWrapPaint.color = text.color.firstOrNull() ?: Color.WHITE
+        syncRenderer.setSecondaryStyle(
+            size = secondaryWrapPaint.textSize,
+            tf = text.typeface,
+            variationSettings = text.fontVariationSettings,
+            normColor = text.color,
+            background = highlight.background,
+            highlight = highlight.foreground,
+            unsungOpacity = wordHighlight.unsungOpacity,
+            sungOpacity = wordHighlight.sungOpacity,
+        )
+        scrollRenderer.secondaryPaint = syncRenderer.secondaryNormPaint
+        lineTimelineRenderer.secondaryPaint = syncRenderer.secondaryNormPaint
+        if (autoWrapEnabled) {
+            updateWrappedLayout()
+            updateFadingEdgeEnabled()
+            relayout()
+            requestLayout()
+            invalidate()
+        }
+    }
+
+    fun updateSecondaryWrapColor(primary: IntArray, background: IntArray, highlight: IntArray) {
+        if (!hasSecondaryWrapStyle) return
+        if (primary.isNotEmpty()) {
+            secondaryWrapPaint.shader = null
+            secondaryWrapPaint.color = primary[0]
+        }
+        syncRenderer.setSecondaryColors(primary, background, highlight)
+        if (wrappedLayout != null) invalidate()
+    }
+
+    fun updateSecondaryWrapWordHighlight(wordHighlight: WordHighlight) {
+        if (!hasSecondaryWrapStyle) return
+        syncRenderer.setSecondaryWordHighlight(
+            wordHighlight.unsungOpacity,
+            wordHighlight.sungOpacity,
+        )
+        if (wrappedLayout != null) invalidate()
+    }
 
     var centerIfPossible: Boolean = false
         set(value) {
@@ -212,6 +315,7 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
             field = value
             syncRenderer.unsungOpacity = value.unsungOpacity
             syncRenderer.sungOpacity = value.sungOpacity
+            if (isStaticPreview) updatePlainTextColors()
             invalidate()
         }
 
@@ -319,7 +423,12 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
             _model.isPlainText -> scrollRenderer
             else -> syncRenderer
         }
-        if (!sizesReady) refreshSizes()
+        if (sizesReady) {
+            updateWrappedLayout()
+            updateFadingEdgeEnabled()
+        } else {
+            refreshSizes()
+        }
         updateColorsIfReady()
         requestLayout()
         invalidate()
@@ -396,6 +505,33 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
             else -> model.width
         }
         return PreparedLyricLine(model, width, Paint(textPaint))
+    }
+
+    /** Measures a candidate line's unscaled wrapped footprint without mutating displayed state. */
+    fun measureWrappedDisplayWidth(
+        rawLine: LyricLine?,
+        wrapWidthPx: Int,
+        splitWidthPx: Int = wrapWidthPx,
+    ): Float? {
+        if (wrapWidthPx <= 0 || isStaticPreview) return null
+        val line = if (rawLine?.text.isNullOrBlank() && !rawLine.isCountdownLine()) null else rawLine
+        val normalized = line?.normalize() ?: return null
+        if (normalized.isAmllCountdownLine() || normalized.isCountdownLine()) return null
+        val candidateModel = normalized.createModel().apply { updateSizes(textPaint) }
+        val secondaryPaint = if (hasSecondaryWrapStyle) secondaryWrapPaint else null
+        val effectiveSplit = splitWidthPx.coerceAtLeast(wrapWidthPx)
+        val wrapped = WrappedLineLayout.build(
+            model = candidateModel,
+            paint = textPaint,
+            wrapWidthPx = effectiveSplit.toFloat(),
+            secondaryPaint = secondaryPaint,
+        ) ?: WrappedLineLayout.build(
+            model = candidateModel,
+            paint = textPaint,
+            wrapWidthPx = wrapWidthPx.toFloat(),
+            secondaryPaint = secondaryPaint,
+        ) ?: return null
+        return wrapped.displayWidth
     }
 
     fun configureWith(
@@ -507,6 +643,12 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
         if (!active) {
             hiddenSinceNanos = 0L
             animator.stop()
+            if (isPlainText) {
+                sharedMarqueeActiveTimeMs = 0L
+                scrollStarted = false
+                scrollRenderer.reset(lineState)
+                if (isShown) invalidate()
+            }
             (activeRenderer as? WordSyncRenderer)?.let { renderer ->
                 renderer.freeze(_model, lineState, measuredWidth)
                 if (isShown) invalidate()
@@ -540,7 +682,38 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
 
     fun refreshSizes() {
         _model.updateSizes(textPaint)
+        updateWrappedLayout()
         updateFadingEdgeEnabled()
+    }
+
+    private fun updateWrappedLayout() {
+        val next = if (
+            autoWrapEnabled &&
+            autoWrapMaxWidthPx > 0 &&
+            !isStaticPreview &&
+            !_model.isCountdownLine() &&
+            !_model.isAmllCountdownLine()
+        ) {
+            val secondaryPaint = if (hasSecondaryWrapStyle) secondaryWrapPaint else null
+            val effectiveSplit = autoWrapSplitWidthPx.coerceAtLeast(autoWrapMaxWidthPx)
+            WrappedLineLayout.build(
+                _model,
+                textPaint,
+                effectiveSplit.toFloat(),
+                secondaryPaint = secondaryPaint,
+            ) ?: WrappedLineLayout.build(
+                _model,
+                textPaint,
+                autoWrapMaxWidthPx.toFloat(),
+                secondaryPaint = secondaryPaint,
+            )
+        } else {
+            null
+        }
+        wrappedLayout = next
+        syncRenderer.wrappedLayout = next
+        scrollRenderer.wrappedLayout = next
+        lineTimelineRenderer.wrappedLayout = next
     }
 
     private fun updateFadingEdgeEnabled() {
@@ -582,6 +755,10 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
         countdownRenderer.reset(lineState)
         amllCountdownRenderer.reset(lineState)
         _model = emptyLyricModel()
+        wrappedLayout = null
+        syncRenderer.wrappedLayout = null
+        scrollRenderer.wrappedLayout = null
+        lineTimelineRenderer.wrappedLayout = null
         activeRenderer = scrollRenderer
         refreshSizes()
         invalidate()
@@ -610,6 +787,8 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
     }
 
     override fun getLeftFadingEdgeStrength(): Float {
+        val wrapped = wrappedLayout
+        if (wrapped != null && !wrapped.isSecondLineOverflowIn(width.toFloat())) return 0f
         if (lineWidth <= width || horizontalFadingEdgeLength <= 0) return 0f
         val edgeL = horizontalFadingEdgeLength.toFloat()
 
@@ -620,36 +799,46 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
         }
 
         if (offsetInUnit <= 0f) return 0f
-        if (isPlainText && offsetInUnit > lineWidth) return 0f
+        if (isPlainText && offsetInUnit > (wrapped?.second?.width ?: lineWidth)) return 0f
         return (offsetInUnit / edgeL).coerceIn(0f, 1f)
     }
 
     override fun getRightFadingEdgeStrength(): Float {
-        if (lineWidth <= width || horizontalFadingEdgeLength <= 0) return 0f
+        val wrapped = wrappedLayout
+        if (wrapped != null && !wrapped.isSecondLineOverflowIn(width.toFloat())) return 0f
+        val targetWidth = wrapped?.second?.width ?: lineWidth
+        if (targetWidth <= width || horizontalFadingEdgeLength <= 0) return 0f
         val viewW = width.toFloat()
         val edgeL = horizontalFadingEdgeLength.toFloat()
 
         if (isPlainText) {
             if (lineState.isScrollFinished) {
-                val remaining = lineWidth + lineState.scrollOffset - viewW
+                val remaining = targetWidth + lineState.scrollOffset - viewW
                 return (remaining / edgeL).coerceIn(0f, 1f)
             }
             val offsetInUnit = scrollRenderer.scrollProgress
-            val primaryRightEdge = lineWidth - offsetInUnit
+            val primaryRightEdge = targetWidth - offsetInUnit
             val ghostLeftEdge = primaryRightEdge + ghostSpacing
             return if (primaryRightEdge < viewW && ghostLeftEdge > viewW) 0f else 1.0f
         } else {
             if (isFinished) return 0f
         }
 
-        val remaining = lineWidth + lineState.scrollOffset - viewW
+        val remaining = targetWidth + lineState.scrollOffset - viewW
         return (remaining / edgeL).coerceIn(0f, 1f)
     }
 
     override fun onMeasure(wSpec: Int, hSpec: Int) {
         val w = MeasureSpec.getSize(wSpec)
         val charMotionPadding = ceil(syncRenderer.motionBottomPadding(_model)).toInt()
-        val textHeight = (textPaint.descent() - textPaint.ascent()).toInt() + charMotionPadding
+        val firstLineHeight = textPaint.descent() - textPaint.ascent()
+        val textHeight = if (wrappedLayout != null) {
+            val secPaint = if (hasSecondaryWrapStyle) secondaryWrapPaint else textPaint
+            val secondLineHeight = secPaint.descent() - secPaint.ascent()
+            (firstLineHeight + secondLineHeight).toInt() + charMotionPadding
+        } else {
+            firstLineHeight.toInt() + charMotionPadding
+        }
         setMeasuredDimension(w, resolveSize(textHeight, hSpec))
     }
 
@@ -794,13 +983,18 @@ open class LyricLineView(context: Context, attrs: AttributeSet? = null) :
 
     private fun updatePlainTextColors() {
         val colors = if (isStaticPreview && backgroundColors.isNotEmpty()) {
-            backgroundColors
+            UnsungOpacity.tint(backgroundColors, wordHighlight.unsungOpacity)
         } else {
             primaryColors
         }
         textPaint.apply {
-            color = colors.firstOrNull() ?: Color.BLACK
-            shader = if (colors.size > 1) makeRainbowShader(colors) else null
+            if (colors.size > 1) {
+                shader = makeRainbowShader(colors)
+                alpha = 255
+            } else {
+                shader = null
+                color = colors.firstOrNull() ?: Color.BLACK
+            }
         }
     }
 

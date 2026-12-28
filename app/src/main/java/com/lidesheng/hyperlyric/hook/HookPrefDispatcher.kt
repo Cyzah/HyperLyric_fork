@@ -9,11 +9,12 @@ import com.lidesheng.hyperlyric.common.RootConstants
 import com.lidesheng.hyperlyric.common.StatusBarLyricPreferences
 import com.lidesheng.hyperlyric.common.UIConstants
 import com.lidesheng.hyperlyric.lyric.source.SourceManager
-import com.lidesheng.hyperlyric.root.LyriconDataBridge
+import com.lidesheng.hyperlyric.root.SystemUiEnhancementGate
+import com.lidesheng.hyperlyric.root.bridge.LyriconDataBridge
 import com.lidesheng.hyperlyric.root.island.config.IslandSlotRuntimeConfigReader
 import com.lidesheng.hyperlyric.root.island.effects.album.IslandAlbumCoverStyleHooker
 import com.lidesheng.hyperlyric.root.island.effects.color.IslandMusicWaveColorHooker
-import com.lidesheng.hyperlyric.root.island.effects.color.StatusBarTextColorHooker
+import com.lidesheng.hyperlyric.root.statusbar.StatusBarTextColorHooker
 import com.lidesheng.hyperlyric.root.island.renderer.BaseIslandRenderer
 import com.lidesheng.hyperlyric.root.island.renderer.IslandSettingsRefreshCoordinator
 import com.lidesheng.hyperlyric.root.island.renderer.SystemUiLyricRenderer
@@ -290,6 +291,9 @@ internal class HookPrefDispatcher(
             RootConstants.KEY_HOOK_MUSIC_INFO_ALIGNMENT,
             RootConstants.KEY_HOOK_ANIM_ENABLE,
             RootConstants.KEY_HOOK_ANIM_ID,
+            RootConstants.KEY_HOOK_ANIM_CUSTOM_ENABLED,
+            RootConstants.KEY_HOOK_ANIM_CUSTOM_DRAFT,
+            RootConstants.KEY_HOOK_ANIM_USER_LIST,
             RootConstants.KEY_HOOK_ANIM_SPEED_RATE,
             RootConstants.KEY_HOOK_MARQUEE_MODE,
             RootConstants.KEY_HOOK_MARQUEE_SPEED,
@@ -312,6 +316,7 @@ internal class HookPrefDispatcher(
             RootConstants.KEY_HOOK_LYRIC_SHOW_NEXT_LINE,
             RootConstants.KEY_HOOK_LYRIC_SHOW_BACKGROUND_VOCAL,
             RootConstants.KEY_HOOK_LYRIC_SHOW_OVERLAPPING_LINE,
+            RootConstants.KEY_HOOK_LYRIC_SHOW_AUTO_WRAP,
             RootConstants.KEY_HOOK_LYRIC_SECONDARY_ORDER,
             RootConstants.KEY_HOOK_LYRIC_AUTO_DUET,
             RootConstants.KEY_HOOK_CUSTOM_FONT_PATH,

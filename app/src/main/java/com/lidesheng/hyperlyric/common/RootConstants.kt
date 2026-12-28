@@ -262,7 +262,15 @@ object RootConstants {
     // ================= ANIMATION & MARQUEE KEYS =================
     const val KEY_HOOK_ANIM_ENABLE = "key_hook_anim_enable"
     const val KEY_HOOK_ANIM_ID = "key_hook_anim_id"
+    const val ANIM_USER_ID_PREFIX = "user:"
+    fun isUserAnimId(id: String?): Boolean = id?.startsWith(ANIM_USER_ID_PREFIX) == true
     const val KEY_HOOK_ANIM_SPEED_RATE = "key_hook_anim_speed_rate"
+    /** 极客：是否使用自定义动画草稿（[KEY_HOOK_ANIM_CUSTOM_DRAFT]）。 */
+    const val KEY_HOOK_ANIM_CUSTOM_ENABLED = "key_hook_anim_custom_enabled"
+    /** 极客：已应用的自定义动画草稿（JSON）。 */
+    const val KEY_HOOK_ANIM_CUSTOM_DRAFT = "key_hook_anim_custom_draft"
+    /** 极客：用户保存的自定义动画列表（JSON 数组，最多 10 个）。 */
+    const val KEY_HOOK_ANIM_USER_LIST = "key_hook_anim_user_list"
     const val KEY_HOOK_MARQUEE_MODE = "key_hook_marquee_mode"
     const val KEY_HOOK_MARQUEE_SPEED = "key_hook_marquee_speed"
     const val KEY_HOOK_MARQUEE_DELAY = "key_hook_marquee_delay"
@@ -288,6 +296,7 @@ object RootConstants {
     const val KEY_HOOK_LYRIC_SHOW_NEXT_LINE = "key_hook_lyric_show_next_line"
     const val KEY_HOOK_LYRIC_SHOW_BACKGROUND_VOCAL = "key_hook_lyric_show_background_vocal"
     const val KEY_HOOK_LYRIC_SHOW_OVERLAPPING_LINE = "key_hook_lyric_show_overlapping_line"
+    const val KEY_HOOK_LYRIC_SHOW_AUTO_WRAP = "key_hook_lyric_show_auto_wrap"
     const val KEY_HOOK_LYRIC_SECONDARY_ORDER = "key_hook_lyric_secondary_order"
     const val KEY_HOOK_LYRIC_AUTO_DUET = "key_hook_lyric_auto_duet"
 
@@ -749,7 +758,8 @@ object RootConstants {
     const val ISLAND_MUSIC_WAVE_STYLE_HIDDEN = 3
     const val DEFAULT_HOOK_ISLAND_MUSIC_WAVE_STYLE = ISLAND_MUSIC_WAVE_STYLE_DEFAULT
     const val DEFAULT_HOOK_ANIM_ENABLE = false
-    const val DEFAULT_HOOK_ANIM_ID = "default"
+    const val DEFAULT_HOOK_ANIM_ID = "fade"
+    const val DEFAULT_HOOK_ANIM_CUSTOM_ENABLED = false
     const val DEFAULT_HOOK_ANIM_SPEED_RATE = 100
     const val DEFAULT_HOOK_WORD_REVEAL_SPEED_RATE = 100
     val HOOK_ANIM_SPEED_RATES = listOf(75, 100, 125, 150, 175, 200, 300)
@@ -798,8 +808,9 @@ object RootConstants {
     const val DEFAULT_HOOK_LYRIC_SHOW_NEXT_LINE = false
     const val DEFAULT_HOOK_LYRIC_SHOW_BACKGROUND_VOCAL = true
     const val DEFAULT_HOOK_LYRIC_SHOW_OVERLAPPING_LINE = true
+    const val DEFAULT_HOOK_LYRIC_SHOW_AUTO_WRAP = false
     const val DEFAULT_HOOK_LYRIC_SECONDARY_ORDER =
-        "background_vocal,overlapping_line,translation,next_line,roma"
+        "background_vocal,overlapping_line,translation,next_line,roma,auto_wrap"
     const val DEFAULT_HOOK_LYRIC_AUTO_DUET = true
     const val DEFAULT_HOOK_AI_TRANS_ENABLE = false
     val DEFAULT_HOOK_AI_TRANS_SKIP_LANGUAGES: Set<String> = emptySet()

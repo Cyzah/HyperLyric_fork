@@ -229,6 +229,7 @@ open class SpaceGateLyricLineView(context: Context, attrs: AttributeSet? = null)
             field = value
             syncRenderer.unsungOpacity = value.unsungOpacity
             syncRenderer.sungOpacity = value.sungOpacity
+            if (isStaticPreview) updatePlainTextColors()
             invalidate()
         }
 
@@ -548,6 +549,13 @@ open class SpaceGateLyricLineView(context: Context, attrs: AttributeSet? = null)
         if (!active) {
             hiddenSinceNanos = 0L
             animator.stop()
+            if (isPlainText) {
+                sharedMarqueeActiveTimeMs = 0L
+                scrollStarted = false
+                scrollRenderer.reset(lineState)
+                if (isShown) invalidate()
+                siblingView?.takeIf { it.isShown }?.invalidate()
+            }
             (activeRenderer as? SpaceGateWordSyncRenderer)?.let { renderer ->
                 renderer.freeze(_model, lineState, getSpaceGateVirtualWidth())
                 if (isShown) invalidate()
@@ -943,13 +951,18 @@ open class SpaceGateLyricLineView(context: Context, attrs: AttributeSet? = null)
 
     private fun updatePlainTextColors() {
         val colors = if (isStaticPreview && backgroundColors.isNotEmpty()) {
-            backgroundColors
+            UnsungOpacity.tint(backgroundColors, wordHighlight.unsungOpacity)
         } else {
             primaryColors
         }
         textPaint.apply {
-            color = colors.firstOrNull() ?: Color.BLACK
-            shader = if (colors.size > 1) makeRainbowShader(colors) else null
+            if (colors.size > 1) {
+                shader = makeRainbowShader(colors)
+                alpha = 255
+            } else {
+                shader = null
+                color = colors.firstOrNull() ?: Color.BLACK
+            }
         }
     }
 

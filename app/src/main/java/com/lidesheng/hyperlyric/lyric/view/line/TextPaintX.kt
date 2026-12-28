@@ -36,3 +36,13 @@ internal class TextPaintX : TextPaint(ANTI_ALIAS_FLAG) {
         val effectiveVariations: String?
     )
 }
+
+/** Fallback for plain [TextPaint] instances that cannot use [TextPaintX]'s font cache. */
+internal fun TextPaint.applyFont(
+    typeface: Typeface?,
+    variationSettings: String?
+) {
+    setFontVariationSettings(null)
+    this.typeface = typeface
+    variationSettings?.let(::setFontVariationSettings)
+}

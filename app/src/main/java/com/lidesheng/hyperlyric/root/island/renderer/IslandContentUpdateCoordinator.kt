@@ -7,8 +7,8 @@ import com.lidesheng.hyperlyric.common.LyricTextColorStylePolicy
 import com.lidesheng.hyperlyric.common.RootConstants
 import com.lidesheng.hyperlyric.common.SuperIslandContentStylePolicy
 import com.lidesheng.hyperlyric.common.media.MediaMetadataHelper
-import com.lidesheng.hyperlyric.hook.HookEntry
-import com.lidesheng.hyperlyric.root.LyriconDataBridge
+import com.lidesheng.hyperlyric.root.HookRuntimeContext
+import com.lidesheng.hyperlyric.root.bridge.LyriconDataBridge
 import com.lidesheng.hyperlyric.root.island.config.IslandSlotRuntimeConfig
 import com.lidesheng.hyperlyric.root.island.content.SlotContentCoordinator
 import com.lidesheng.hyperlyric.root.island.content.IslandSlotStyleAssembler
@@ -32,6 +32,10 @@ import com.lidesheng.hyperlyric.root.utils.HookLogger
  */
 internal object IslandContentUpdateCoordinator {
 
+    fun invalidate() {
+        SlotContentCoordinator.invalidateContent()
+    }
+
     fun updateContentForView(
         view: ViewGroup,
         packageName: String,
@@ -41,6 +45,7 @@ internal object IslandContentUpdateCoordinator {
         hostKind: IslandViewRegistry.HostKind,
         mediaInfo: MediaMetadataHelper.MediaInfo =
             CurrentMediaInfoResolver.getMediaInfo(view.context, packageName, HookLogger),
+        suppressAnimation: Boolean = false,
     ) {
         prepareSharedCoverPalette(mediaInfo, prefs)
         if (hostKind == IslandViewRegistry.HostKind.REAL) {
@@ -54,7 +59,8 @@ internal object IslandContentUpdateCoordinator {
             prefs,
             config,
             mediaInfo,
-            playbackActive
+            playbackActive,
+            suppressAnimation
         )
         updateSlot(
             view,
@@ -63,7 +69,8 @@ internal object IslandContentUpdateCoordinator {
             prefs,
             config,
             mediaInfo,
-            playbackActive
+            playbackActive,
+            suppressAnimation
         )
         if (hostKind == IslandViewRegistry.HostKind.REAL) {
             IslandMusicWaveColorHooker.refresh()
@@ -241,7 +248,7 @@ internal object IslandContentUpdateCoordinator {
                     expectedPresentationRevision
                 )
             ) return@forEach
-            val prefs = HookEntry.instance?.prefs ?: return@forEach
+            val prefs = HookRuntimeContext.prefs ?: return@forEach
             update(
                 token,
                 packageName,
@@ -289,7 +296,8 @@ internal object IslandContentUpdateCoordinator {
         prefs: SharedPreferences,
         config: IslandSlotRuntimeConfig,
         mediaInfo: MediaMetadataHelper.MediaInfo,
-        playbackActive: Boolean
+        playbackActive: Boolean,
+        suppressAnimation: Boolean = false,
     ): Boolean {
         val slotView = view.findViewWithTag<View>(tag) ?: return false
         val contentChanged = SlotContentCoordinator.applySlotContent(
@@ -301,12 +309,13 @@ internal object IslandContentUpdateCoordinator {
             // line from that paint. This keeps the split boundary in sync with custom fonts and
             // weight changes during a full island refresh.
             playbackActive = playbackActive,
+            suppressAnimation = suppressAnimation,
             mediaInfo = mediaInfo,
             coverPaletteBackgroundIsDark = config.effectiveBackgroundIsDark,
             onLineWillApply = IslandDynamicWidthCoordinator.lyricWidthPreflight(view, tag, config),
             onLineApplied = {
                 IslandDynamicWidthCoordinator.clearPreflight(view, tag)
-                IslandDynamicWidthCoordinator.requestRefresh(view)
+                IslandDynamicWidthCoordinator.refreshNow(view)
             },
             onLineCancelled = {
                 IslandDynamicWidthCoordinator.clearPreflight(view, tag)

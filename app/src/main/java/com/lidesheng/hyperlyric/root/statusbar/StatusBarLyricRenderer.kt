@@ -13,8 +13,8 @@ import com.lidesheng.hyperlyric.common.LyricTextColorStylePolicy
 import com.lidesheng.hyperlyric.common.RootConstants
 import com.lidesheng.hyperlyric.common.color.LyricColorSettings
 import com.lidesheng.hyperlyric.common.StatusBarLyricPreferences
-import com.lidesheng.hyperlyric.hook.HookEntry
-import com.lidesheng.hyperlyric.root.LyriconDataBridge
+import com.lidesheng.hyperlyric.root.HookRuntimeContext
+import com.lidesheng.hyperlyric.root.bridge.LyriconDataBridge
 import com.lidesheng.hyperlyric.root.island.hooks.StatusBarLyricMediaIslandCoordinator
 import com.lidesheng.hyperlyric.root.utils.HookLogger
 import java.util.concurrent.atomic.AtomicLong
@@ -36,7 +36,7 @@ internal object StatusBarLyricRenderer {
     private var lastPlaybackStateIsPlaying = false
     private val restoreClockHideRunnable = Runnable {
         clockTemporarilyRevealed = false
-        refreshClockVisibility(HookEntry.instance?.prefs)
+        refreshClockVisibility(HookRuntimeContext.prefs)
     }
     private val restoreTemporaryLyricHideRunnable = Runnable {
         lyricTemporarilyHidden = false
@@ -55,7 +55,7 @@ internal object StatusBarLyricRenderer {
 
     private fun renderLyricLine(force: Boolean) {
         dispatchLatest {
-            val prefs = HookEntry.instance?.prefs
+            val prefs = HookRuntimeContext.prefs
             if (prefs == null) {
                 renderingEnabled = false
                 refreshClockVisibility(null)
@@ -75,7 +75,7 @@ internal object StatusBarLyricRenderer {
                 // Source ownership can outlive renderable content (loading, empty lyrics, outro).
                 refreshClockVisibility(prefs)
                 refreshNotificationIconVisibility(null)
-                refreshIslandSuppressionPolicy(null)
+                refreshIslandSuppressionPolicy(prefs)
                 clearOnMain()
                 return@dispatchLatest
             }
@@ -142,7 +142,7 @@ internal object StatusBarLyricRenderer {
     }
 
     fun onIslandPresenceChanged() {
-        refreshClockVisibility(HookEntry.instance?.prefs)
+        refreshClockVisibility(HookRuntimeContext.prefs)
     }
 
     /** Re-evaluates the Clock policy after SystemUI finishes its native visibility calculation. */
@@ -152,7 +152,7 @@ internal object StatusBarLyricRenderer {
             // release our Clock ownership and restore that value.
             StatusBarLyricHostRegistry.enforceManagedClockVisibility(clock, systemVisibility)
         }
-        refreshClockVisibility(HookEntry.instance?.prefs)
+        refreshClockVisibility(HookRuntimeContext.prefs)
     }
 
     fun onHostRegistered() {
@@ -184,7 +184,7 @@ internal object StatusBarLyricRenderer {
     /** Toggles status-bar lyric display content between lyrics and music info without writing read-only remote prefs. */
     fun toggleContentMode() {
         runOnMain {
-            val prefs = HookEntry.instance?.prefs ?: return@runOnMain
+            val prefs = HookRuntimeContext.prefs ?: return@runOnMain
             val current = effectiveContentMode(prefs)
             contentModeOverride = if (current == RootConstants.ISLAND_CONTENT_MODE_CUSTOM_MUSIC_INFO) {
                 RootConstants.ISLAND_CONTENT_MODE_LYRIC
@@ -203,7 +203,7 @@ internal object StatusBarLyricRenderer {
             if (clockTemporarilyRevealed) {
                 mainHandler.postDelayed(restoreClockHideRunnable, TEMPORARY_GESTURE_VISIBILITY_MS)
             }
-            refreshClockVisibility(HookEntry.instance?.prefs)
+            refreshClockVisibility(HookRuntimeContext.prefs)
         }
     }
 
@@ -247,7 +247,7 @@ internal object StatusBarLyricRenderer {
 
     private fun refreshTextColors(mediaInfo: MediaMetadataHelper.MediaInfo?) {
         runOnMain {
-            val prefs = HookEntry.instance?.prefs ?: return@runOnMain
+            val prefs = HookRuntimeContext.prefs ?: return@runOnMain
             if (!LyricTypePreference.isEnabled(prefs, RootConstants.LYRIC_TYPE_STATUS_BAR)) {
                 return@runOnMain
             }
@@ -260,7 +260,7 @@ internal object StatusBarLyricRenderer {
     /** Refreshes cover palettes only after SystemUI settles on the opposite status-bar tint mode. */
     fun updateCoverPaletteForBackgroundChange() {
         runOnMain {
-            val prefs = HookEntry.instance?.prefs ?: return@runOnMain
+            val prefs = HookRuntimeContext.prefs ?: return@runOnMain
             if (!LyricTypePreference.isEnabled(prefs, RootConstants.LYRIC_TYPE_STATUS_BAR)) {
                 return@runOnMain
             }
@@ -293,7 +293,7 @@ internal object StatusBarLyricRenderer {
         }
         if (resumed) resetTemporaryLyricHide()
 
-        val prefs = HookEntry.instance?.prefs
+        val prefs = HookRuntimeContext.prefs
         refreshClockVisibility(prefs)
         refreshNotificationIconVisibility(prefs)
         refreshIslandSuppressionPolicy(prefs)
@@ -318,7 +318,7 @@ internal object StatusBarLyricRenderer {
         resetPlaybackState()
         resetTemporaryLyricHide()
         renderingEnabled = false
-        refreshIslandSuppressionPolicy(HookEntry.instance?.prefs)
+        refreshIslandSuppressionPolicy(HookRuntimeContext.prefs)
         StatusBarLyricIslandRegionDispatcher.updateLyricsVisible(false)
         val generation = renderGeneration.incrementAndGet()
         runOnMain {
@@ -429,8 +429,8 @@ internal object StatusBarLyricRenderer {
     }
 
     internal fun shouldHideClockWhilePlaying(prefs: android.content.SharedPreferences): Boolean =
-        isStatusBarPresentationAllowed(prefs) && LyriconDataBridge.isPlaybackActive() &&
-                LyriconDataBridge.sourceAvailable && !isLyricHidden && !clockTemporarilyRevealed
+        isStatusBarPresentationAllowed(prefs) &&
+                isOwningStatusBarContent() && !isLyricHidden && !clockTemporarilyRevealed
 
     private fun isKeyguardLocked(): Boolean =
         runCatching { keyguardManager?.isKeyguardLocked ?: keyguardLocked }
@@ -458,7 +458,7 @@ internal object StatusBarLyricRenderer {
 
     internal fun shouldHideClock(prefs: android.content.SharedPreferences?): Boolean {
         if (prefs == null || !LyricTypePreference.isEnabled(prefs, RootConstants.LYRIC_TYPE_STATUS_BAR) ||
-            !LyriconDataBridge.isPlaybackActive() || clockTemporarilyRevealed
+            clockTemporarilyRevealed
         ) return false
         return when (prefs.getInt(
             RootConstants.KEY_HOOK_STATUS_BAR_LYRIC_CLOCK_HIDE_BEHAVIOR,
@@ -497,7 +497,6 @@ internal object StatusBarLyricRenderer {
                 RootConstants.STATUS_BAR_LYRIC_NOTIFICATION_ICON_MOVE_RIGHT_WHILE_PLAYING,
             ) ?: RootConstants.STATUS_BAR_LYRIC_NOTIFICATION_ICON_HIDE_NONE
             val active = enabled &&
-                    LyriconDataBridge.isPlaybackActive() &&
                     isOwningStatusBarContent() &&
                     !isLyricHidden
             StatusBarLyricHostRegistry.liveHosts().forEach { host ->
@@ -525,12 +524,13 @@ internal object StatusBarLyricRenderer {
         } else {
             RootConstants.STATUS_BAR_LYRIC_ISLAND_HIDE_NONE
         }
-        val hasLyrics = enabled && isOwningStatusBarContent()
-        val shouldOwnIsland = hasLyrics && when (behavior) {
+        val shouldOwnIsland = enabled && when (behavior) {
             RootConstants.STATUS_BAR_LYRIC_ISLAND_HIDE_WHILE_PLAYING ->
-                LyriconDataBridge.isPlaybackActive()
+                isOwningStatusBarContent()
 
-            RootConstants.STATUS_BAR_LYRIC_ISLAND_HIDE_ALWAYS -> true
+            RootConstants.STATUS_BAR_LYRIC_ISLAND_HIDE_ALWAYS ->
+                LyricPresentationScheduler.snapshot(prefs).hasManagedContent
+
             else -> false
         }
         val ownerPackageName = if (shouldOwnIsland) {
@@ -576,8 +576,8 @@ internal object StatusBarLyricRenderer {
             host.setLyricTemporarilyHidden(hidden)
         }
         publishRenderedLyricState()
-        refreshClockVisibility(HookEntry.instance?.prefs)
-        refreshNotificationIconVisibility(HookEntry.instance?.prefs)
+        refreshClockVisibility(HookRuntimeContext.prefs)
+        refreshNotificationIconVisibility(HookRuntimeContext.prefs)
     }
 
     private fun clearTemporaryGestureOverrides() {

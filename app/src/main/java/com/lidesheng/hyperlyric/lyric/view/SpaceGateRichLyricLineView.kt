@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright 2026 Proify, Tomakino
  * Licensed under the Apache License, Version 2.0
  * http://www.apache.org/licenses/LICENSE-2.0
@@ -16,12 +16,13 @@ import android.view.View
 import android.widget.LinearLayout
 import androidx.core.graphics.withScale
 import androidx.core.view.forEach
-import com.lidesheng.hyperlyric.common.lyric.LyricSecondaryContent
-import com.lidesheng.hyperlyric.common.lyric.METADATA_SPLIT_LYRIC_FRAGMENT
+import com.lidesheng.hyperlyric.lyric.policy.LyricSecondaryContent
+import com.lidesheng.hyperlyric.lyric.policy.METADATA_SPLIT_LYRIC_FRAGMENT
 import com.lidesheng.hyperlyric.lyric.model.LyricMetadata
 import com.lidesheng.hyperlyric.lyric.model.interfaces.IRichLyricLine
 import com.lidesheng.hyperlyric.lyric.view.line.SpaceGateLyricLineView
-import com.lidesheng.hyperlyric.lyric.view.yoyo.YoYoAnimation
+import com.lidesheng.hyperlyric.lyric.view.line.PreparedLyricLine
+import com.lidesheng.hyperlyric.lyric.view.animation.LyricSwitchAnimator
 
 internal fun splitLyricRightAlignment(
     metadata: LyricMetadata?,
@@ -418,7 +419,7 @@ class SpaceGateRichLyricLineView(
     }
 
     private fun resetAnimationState(target: View) {
-        YoYoAnimation.cancelAnimation(target)
+        LyricSwitchAnimator.cancelAnimation(target)
         target.alpha = 1f
         target.translationX = 0f
         target.translationY = 0f
@@ -636,7 +637,6 @@ class SpaceGateRichLyricLineView(
             .alpha(0f)
             .translationY(-main.height * 0.65f)
             .setDuration(NEXT_LINE_PROMOTION_DURATION)
-            .withLayer()
             .start()
         secondary.animate()
             .translationX(targetTranslationX)
@@ -644,7 +644,6 @@ class SpaceGateRichLyricLineView(
             .scaleX(targetScale)
             .scaleY(targetScale)
             .setDuration(NEXT_LINE_PROMOTION_DURATION)
-            .withLayer()
             .setListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     if (generation != nextLineTransitionGeneration) return
@@ -663,7 +662,6 @@ class SpaceGateRichLyricLineView(
             secondary.animate()
                 .alpha(1f)
                 .setDuration(NEXT_LINE_PREVIEW_FADE_DURATION)
-                .withLayer()
                 .setListener(null)
                 .start()
         }

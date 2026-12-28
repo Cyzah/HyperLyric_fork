@@ -28,17 +28,17 @@ import com.lidesheng.hyperlyric.common.RootConstants
 import com.lidesheng.hyperlyric.common.SuperIslandContentStylePolicy
 import com.lidesheng.hyperlyric.common.SuperIslandWidthPolicy
 import com.lidesheng.hyperlyric.common.UIConstants
-import com.lidesheng.hyperlyric.ui.component.PaddingInputDialog
+import com.lidesheng.hyperlyric.ui.component.dialog.PaddingInputDialog
 import com.lidesheng.hyperlyric.ui.navigation.LocalNavigator
-import com.lidesheng.hyperlyric.ui.utils.BlurredBar
+import com.lidesheng.hyperlyric.ui.component.BlurredBar
 import com.lidesheng.hyperlyric.ui.utils.pageScrollModifiers
 import com.lidesheng.hyperlyric.ui.utils.rememberBlurBackdrop
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
-import com.lidesheng.hyperlyric.ui.utils.AdaptiveIconButton
-import com.lidesheng.hyperlyric.ui.utils.adaptiveBackIcon
+import com.lidesheng.hyperlyric.ui.component.AdaptiveIconButton
+import com.lidesheng.hyperlyric.ui.component.adaptiveBackIcon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.RangeSlider
 import top.yukonga.miuix.kmp.basic.Scaffold
@@ -46,11 +46,11 @@ import top.yukonga.miuix.kmp.basic.Slider
 import top.yukonga.miuix.kmp.basic.SliderDefaults
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
-import com.lidesheng.hyperlyric.ui.utils.AdaptiveTopAppBar
+import com.lidesheng.hyperlyric.ui.component.AdaptiveTopAppBar
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.preference.ArrowPreference
-import com.lidesheng.hyperlyric.ui.utils.AdaptiveOverlayDropdownPreference
+import com.lidesheng.hyperlyric.ui.component.AdaptiveOverlayDropdownPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
@@ -210,14 +210,6 @@ fun SuperIslandSettingsPage() {
             ).coerceIn(
                 RootConstants.ISLAND_DYNAMIC_WIDTH_BASIS_ALL,
                 RootConstants.ISLAND_DYNAMIC_WIDTH_BASIS_LYRIC_ONLY
-            )
-        )
-    }
-    var afterPauseBehavior by remember {
-        mutableIntStateOf(
-            prefs.getInt(
-                RootConstants.KEY_HOOK_ISLAND_BEHAVIOR_AFTER_PAUSE,
-                RootConstants.DEFAULT_HOOK_ISLAND_BEHAVIOR_AFTER_PAUSE
             )
         )
     }
@@ -410,9 +402,6 @@ fun SuperIslandSettingsPage() {
         )
     }.map { stringResource(id = it) }
 
-    val afterPauseOptions = remember {
-        listOf(R.string.option_after_pause_default, R.string.option_after_pause_keep)
-    }.map { stringResource(id = it) }
     val longPressBehaviorOptions = remember {
         listOf(
             R.string.option_island_long_press_default,
@@ -838,17 +827,6 @@ fun SuperIslandSettingsPage() {
                                 onCheckedChange = {
                                     splitLyric = it
                                     saveConfig(RootConstants.KEY_HOOK_LYRIC_MODE, if (it) 1 else 0)
-                                }
-                            )
-                            AdaptiveOverlayDropdownPreference(
-                                title = stringResource(id = R.string.title_behavior_after_pause),
-                                items = afterPauseOptions,
-                                selectedIndex = afterPauseBehavior,
-                                onSelectedIndexChange = {
-                                    afterPauseBehavior = it; saveConfig(
-                                    RootConstants.KEY_HOOK_ISLAND_BEHAVIOR_AFTER_PAUSE,
-                                    it
-                                )
                                 }
                             )
                         }

@@ -19,12 +19,11 @@ import com.lidesheng.hyperlyric.common.media.MediaMetadataHelper
 import com.lidesheng.hyperlyric.lyric.model.interfaces.IRichLyricLine
 import com.lidesheng.hyperlyric.lyric.view.RichLyricLineView
 import com.lidesheng.hyperlyric.lyric.view.isCountdownLine
-import com.lidesheng.hyperlyric.hook.HookEntry
-import com.lidesheng.hyperlyric.root.LyriconDataBridge
+import com.lidesheng.hyperlyric.root.HookRuntimeContext
+import com.lidesheng.hyperlyric.root.bridge.LyriconDataBridge
 import com.lidesheng.hyperlyric.root.island.config.IslandSlotRuntimeConfig
 import com.lidesheng.hyperlyric.root.island.content.SlotContentCoordinator
 import com.lidesheng.hyperlyric.root.island.content.IslandSlotStyleAssembler
-import com.lidesheng.hyperlyric.root.island.effects.color.StatusBarTextColorHooker
 import com.lidesheng.hyperlyric.root.island.view.IslandLyricViewController
 import com.lidesheng.hyperlyric.root.island.view.MaxWidthFrameLayout
 import java.lang.ref.WeakReference
@@ -255,6 +254,10 @@ internal class StatusBarLyricHost(
         wrapper.maxWidthPx = effectiveWidthLimitPx
         if (widthLimitChanged) wrapper.requestLayout()
         iconWidthPx = updateIcon(lyrics, layoutConfig, effectiveWidthLimitPx)
+        lyrics.setAutoWrapMaxWidthPx(
+            (effectiveWidthLimitPx - layoutConfig.paddingLeftPx - layoutConfig.paddingRightPx - iconWidthPx)
+                .coerceAtLeast(0)
+        )
         wrapper.visibility = if (lyricTemporarilyHidden) View.GONE else View.VISIBLE
 
         SlotContentCoordinator.applySlotContent(
@@ -287,6 +290,7 @@ internal class StatusBarLyricHost(
             },
             onLineApplied = {
                 commitPendingContentWidth(lyrics)
+                refreshIslandWidth()
                 updateVisibility(wrapper, lyrics)
             },
             onLineCancelled = {
@@ -374,6 +378,10 @@ internal class StatusBarLyricHost(
                 iconWidthPx = iconWidthPx,
             ).coerceAtMost(effectiveWidthLimitPx)
         }
+        lyrics?.setAutoWrapMaxWidthPx(
+            (effectiveWidthLimitPx - config.paddingLeftPx - config.paddingRightPx - iconWidthPx)
+                .coerceAtLeast(0)
+        )
         if (wrapper.desiredWidthPx != requestedWidth) {
             wrapper.desiredWidthPx = requestedWidth
             changed = true
@@ -381,22 +389,21 @@ internal class StatusBarLyricHost(
         if (changed) wrapper.requestLayout()
     }
 
-    /**
-     * Whether the current song holds the status-bar lyric viewport at its configured maximum
-     * width. The verdict is the song-scoped duet state, so a duet song stays locked for its whole
-     * playback and the lock is released together with the song.
-     */
-    private fun isDuetWidthLocked(): Boolean =
-        autoDuetEnabled &&
-                contentMode == RootConstants.ISLAND_CONTENT_MODE_LYRIC &&
+    private fun isDuetWidthLocked(): Boolean {
+        val visibleMode = lyricView?.let(SlotContentCoordinator::committedMode) ?: contentMode
+        return autoDuetEnabled && visibleMode == RootConstants.ISLAND_CONTENT_MODE_LYRIC &&
                 LyriconDataBridge.currentSongHasDuet
+    }
 
     private fun readContentMode(prefs: SharedPreferences): Int =
         StatusBarLyricRenderer.effectiveContentMode(prefs)
 
     private fun renderedContentWidthPx(lyrics: RichLyricLineView): Float =
-        (maxOf(lyrics.main.lineWidth, lyrics.secondary.lineWidth) * lyrics.renderScale)
-            .coerceAtLeast(0f)
+        (if (lyrics.main.isWrappedMultiLine) {
+            lyrics.main.displayWidth
+        } else {
+            maxOf(lyrics.main.displayWidth, lyrics.secondary.lineWidth)
+        } * lyrics.renderScale).coerceAtLeast(0f)
 
     private fun commitRenderedContentWidth(lyrics: RichLyricLineView) {
         committedContentWidthPx = renderedContentWidthPx(lyrics)

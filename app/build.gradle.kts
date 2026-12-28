@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 
 }
 
@@ -88,6 +89,10 @@ dependencies {
     implementation(libs.lyricon.central)
     implementation(libs.lyricon.subscriber)
 
+    // AppFunctions
+    implementation(libs.androidx.appfunctions)
+    ksp(libs.androidx.appfunctions.compiler)
+
     // --- 布局兼容 ---
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.constraintlayout.compose)
@@ -120,10 +125,6 @@ dependencies {
     implementation(libs.retrofit2.retrofit)
     implementation(libs.squareup.okhttp3)
     implementation(libs.retrofit2.kotlinx.serialization.converter)
-
-    // --- 动画库 (YoYo) ---
-    implementation(libs.daimajia.animations) { artifact { type = "aar" } }
-    implementation(libs.daimajia.easing) { artifact { type = "aar" } }
 
 }
 

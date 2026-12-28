@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright 2026 Proify, Tomakino
  * Licensed under the Apache License, Version 2.0
  * http://www.apache.org/licenses/LICENSE-2.0
@@ -8,14 +8,14 @@ package com.lidesheng.hyperlyric.lyric.view
 
 import com.lidesheng.hyperlyric.lyric.model.LyricLine
 import com.lidesheng.hyperlyric.lyric.model.LyricWord
-import com.lidesheng.hyperlyric.common.lyric.LyricContentDisplayPolicy
-import com.lidesheng.hyperlyric.common.lyric.METADATA_KEY_AUTHOR_CREDIT
-import com.lidesheng.hyperlyric.common.lyric.METADATA_RESOLVED_SECONDARY_CONTENT
-import com.lidesheng.hyperlyric.common.lyric.METADATA_SWAPPED_ORIGINAL
-import com.lidesheng.hyperlyric.common.lyric.LyricSecondaryContent
-import com.lidesheng.hyperlyric.common.lyric.hasContent
-import com.lidesheng.hyperlyric.common.lyric.textOf
-import com.lidesheng.hyperlyric.common.lyric.wordsOf
+import com.lidesheng.hyperlyric.lyric.policy.LyricContentDisplayPolicy
+import com.lidesheng.hyperlyric.lyric.policy.METADATA_KEY_AUTHOR_CREDIT
+import com.lidesheng.hyperlyric.lyric.policy.METADATA_RESOLVED_SECONDARY_CONTENT
+import com.lidesheng.hyperlyric.lyric.policy.METADATA_SWAPPED_ORIGINAL
+import com.lidesheng.hyperlyric.lyric.policy.LyricSecondaryContent
+import com.lidesheng.hyperlyric.lyric.policy.hasContent
+import com.lidesheng.hyperlyric.lyric.policy.textOf
+import com.lidesheng.hyperlyric.lyric.policy.wordsOf
 import com.lidesheng.hyperlyric.lyric.model.interfaces.IRichLyricLine
 import com.lidesheng.hyperlyric.lyric.model.lyricMetadataOf
 
@@ -158,7 +158,8 @@ internal class LyricLineAssembler(
                 ?.let(LyricSecondaryContent::fromPreferenceValue)
                 ?.takeUnless {
                     it == LyricSecondaryContent.NEXT_LINE ||
-                            it == LyricSecondaryContent.OVERLAPPING_LINE
+                            it == LyricSecondaryContent.OVERLAPPING_LINE ||
+                            it == LyricSecondaryContent.AUTO_WRAP
                 }
                 ?.takeIf(::isContentEnabled)
             val selectedContent = if (hasExplicitSecondary) {
@@ -280,6 +281,7 @@ internal class LyricLineAssembler(
         LyricSecondaryContent.TRANSLATION -> displayTranslation
         LyricSecondaryContent.ROMA -> displayRoma
         LyricSecondaryContent.NEXT_LINE -> false
+        LyricSecondaryContent.AUTO_WRAP -> false
     }
 
     /**

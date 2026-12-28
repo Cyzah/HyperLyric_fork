@@ -13,7 +13,7 @@ import com.lidesheng.hyperlyric.lyric.view.SpaceGateRichLyricLineView
 import com.lidesheng.hyperlyric.lyric.view.UpdatableColor
 import com.lidesheng.hyperlyric.lyric.view.WordHighlight
 import com.lidesheng.hyperlyric.root.island.config.IslandSlotRuntimeConfig
-import com.lidesheng.hyperlyric.root.island.effects.color.StatusBarTextColorHooker
+import com.lidesheng.hyperlyric.root.statusbar.StatusBarTextColorHooker
 import com.lidesheng.hyperlyric.root.utils.CoverColorHelper
 import com.lidesheng.hyperlyric.root.utils.FontHelper
 import com.lidesheng.hyperlyric.root.utils.LyricStyleHelper
@@ -172,6 +172,12 @@ internal object IslandSlotStyleAssembler {
                     primaryHighlight.foreground
                 )
                 view.secondary.updateColor(
+                    colors.secondaryColors,
+                    secondaryHighlight.background,
+                    secondaryHighlight.foreground
+                )
+                view.main.updateSecondaryWrapWordHighlight(secondaryWordHighlight)
+                view.main.updateSecondaryWrapColor(
                     colors.secondaryColors,
                     secondaryHighlight.background,
                     secondaryHighlight.foreground

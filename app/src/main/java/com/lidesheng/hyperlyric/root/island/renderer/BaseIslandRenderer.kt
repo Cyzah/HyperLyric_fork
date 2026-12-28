@@ -7,8 +7,8 @@ import android.view.View
 import com.lidesheng.hyperlyric.common.LyricTypePreference
 import com.lidesheng.hyperlyric.common.RootConstants
 import com.lidesheng.hyperlyric.common.media.MediaMetadataHelper
-import com.lidesheng.hyperlyric.hook.HookEntry
-import com.lidesheng.hyperlyric.root.LyriconDataBridge
+import com.lidesheng.hyperlyric.root.HookRuntimeContext
+import com.lidesheng.hyperlyric.root.bridge.LyriconDataBridge
 import com.lidesheng.hyperlyric.root.island.config.IslandSlotRuntimeConfig
 import com.lidesheng.hyperlyric.root.island.effects.album.IslandAlbumCoverStyleHooker
 import com.lidesheng.hyperlyric.root.island.host.IslandHostFacade
@@ -81,7 +81,7 @@ object BaseIslandRenderer : LyricRenderer {
     private fun performRefreshActiveIsland() {
         val resumed = resumedContentByHost.toMap()
         resumedContentByHost.clear()
-        val prefs = HookEntry.instance?.prefs ?: return
+        val prefs = HookRuntimeContext.prefs ?: return
         if (!LyricTypePreference.isEnabled(prefs, RootConstants.LYRIC_TYPE_SUPER_ISLAND)) {
             clearAllViews()
             return
@@ -97,6 +97,7 @@ object BaseIslandRenderer : LyricRenderer {
         val presentationRevision = IslandPresentationCoordinator.currentPresentationRevision()
         var mediaInfo: MediaMetadataHelper.MediaInfo? = null
 
+        IslandContentUpdateCoordinator.invalidate()
         IslandPresentationCoordinator.snapshotAttachedHosts(lyricPackage).forEach { token ->
             if (!isDispatchCurrent(token, lyricPackage, lyricVersion, presentationRevision)) {
                 return@forEach
@@ -108,7 +109,7 @@ object BaseIslandRenderer : LyricRenderer {
             )
             if (!result.isTarget) return@forEach
 
-            val currentPrefs = HookEntry.instance?.prefs ?: return@forEach
+            val currentPrefs = HookRuntimeContext.prefs ?: return@forEach
             val config = IslandSlotRuntimeConfig.from(currentPrefs)
             val resolvedMedia = mediaInfo ?: CurrentMediaInfoResolver.getMediaInfo(
                 token.root.context, lyricPackage, HookLogger
@@ -143,7 +144,7 @@ object BaseIslandRenderer : LyricRenderer {
     }
 
     private fun performUpdateMetadata() {
-        val prefs = HookEntry.instance?.prefs ?: return
+        val prefs = HookRuntimeContext.prefs ?: return
         if (!LyricTypePreference.isEnabled(prefs, RootConstants.LYRIC_TYPE_SUPER_ISLAND) ||
             !shouldRenderInjectedIsland()
         ) {
@@ -170,7 +171,7 @@ object BaseIslandRenderer : LyricRenderer {
             if (!isDispatchCurrent(token, lyricPackage, lyricVersion, presentationRevision)) {
                 return@forEach
             }
-            val currentPrefs = HookEntry.instance?.prefs ?: return@forEach
+            val currentPrefs = HookRuntimeContext.prefs ?: return@forEach
             IslandContentUpdateCoordinator.updateMetadataForView(
                 view = token.root,
                 packageName = lyricPackage,
@@ -183,7 +184,7 @@ object BaseIslandRenderer : LyricRenderer {
     }
 
     override fun updateLyricLine() {
-        val prefs = HookEntry.instance?.prefs ?: return
+        val prefs = HookRuntimeContext.prefs ?: return
         if (!LyricTypePreference.isEnabled(prefs, RootConstants.LYRIC_TYPE_SUPER_ISLAND)) {
             clearAllViews()
             return
@@ -222,7 +223,7 @@ object BaseIslandRenderer : LyricRenderer {
                 )
                 if (!result.isTarget) return@forEach
 
-                val currentPrefs = HookEntry.instance?.prefs ?: return@forEach
+                val currentPrefs = HookRuntimeContext.prefs ?: return@forEach
                 IslandContentUpdateCoordinator.updateLyricContentForView(
                     view = token.root,
                     prefs = currentPrefs,
@@ -269,7 +270,7 @@ object BaseIslandRenderer : LyricRenderer {
     }
 
     override fun updatePosition(position: Long, playbackSpeed: Float) {
-        val prefs = HookEntry.instance?.prefs ?: return
+        val prefs = HookRuntimeContext.prefs ?: return
         if (!LyricTypePreference.isEnabled(prefs, RootConstants.LYRIC_TYPE_SUPER_ISLAND) ||
             !shouldRenderInjectedIsland()
         ) return
@@ -324,7 +325,7 @@ object BaseIslandRenderer : LyricRenderer {
                         position = position
                     )
                     if (token.kind == IslandViewRegistry.HostKind.REAL) {
-                        val currentPrefs = HookEntry.instance?.prefs ?: return@forEach
+                        val currentPrefs = HookRuntimeContext.prefs ?: return@forEach
                         IslandHostFacade.updateProgressGlow(
                             token.root,
                             lyricPackage,
@@ -372,6 +373,7 @@ object BaseIslandRenderer : LyricRenderer {
             playbackActive = true,
             hostKind = token.kind,
             mediaInfo = mediaInfo,
+            suppressAnimation = true,
         )
         if (snapshot != null) resumedContentByHost[token.generation] = snapshot
     }

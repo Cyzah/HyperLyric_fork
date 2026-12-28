@@ -7,9 +7,10 @@ import android.view.ViewGroup
 import com.lidesheng.hyperlyric.common.RootConstants
 import com.lidesheng.hyperlyric.lyric.view.RichLyricLineView
 import com.lidesheng.hyperlyric.lyric.view.SpaceGateRichLyricLineView
-import com.lidesheng.hyperlyric.hook.HookEntry
-import com.lidesheng.hyperlyric.root.LyriconDataBridge
+import com.lidesheng.hyperlyric.root.HookRuntimeContext
+import com.lidesheng.hyperlyric.root.bridge.LyriconDataBridge
 import com.lidesheng.hyperlyric.root.island.config.IslandSlotRuntimeConfig
+import com.lidesheng.hyperlyric.root.island.content.SlotContentCoordinator
 import com.lidesheng.hyperlyric.root.island.host.IslandHostFacade
 import com.lidesheng.hyperlyric.root.island.host.IslandProbeUtils
 import com.lidesheng.hyperlyric.root.island.host.IslandViewRegistry
@@ -55,16 +56,22 @@ internal object IslandDynamicWidthCoordinator {
             synchronized(refreshPending) {
                 refreshPending.remove(rootView)
             }
-            if (!rootView.isAttachedToWindow ||
-                !IslandPresentationCoordinator.isCurrentHost(hostToken)
-            ) return@post
-            if (!IslandPresentationCoordinator.isPlaybackActive()) return@post
-            val prefs = HookEntry.instance?.prefs ?: return@post
-            val config = IslandSlotRuntimeConfig.from(prefs)
-            if (!config.geometry.isDynamicWidth) return@post
-            if (refreshDynamicSlotWidths(rootView, config)) {
-                scheduleSystemRelayout(rootView, hostToken)
-            }
+            refreshNow(rootView, hostToken)
+        }
+    }
+
+    fun refreshNow(
+        rootView: ViewGroup,
+        hostToken: IslandViewRegistry.HostToken? = IslandViewRegistry.tokenFor(rootView),
+    ) {
+        if (hostToken == null || !rootView.isAttachedToWindow ||
+            !IslandPresentationCoordinator.isCurrentHost(hostToken)
+        ) return
+        if (!IslandPresentationCoordinator.isPlaybackActive()) return
+        val prefs = HookRuntimeContext.prefs ?: return
+        val config = IslandSlotRuntimeConfig.from(prefs)
+        if (refreshDynamicSlotWidths(rootView, config)) {
+            scheduleSystemRelayout(rootView, hostToken)
         }
     }
 
@@ -88,7 +95,7 @@ internal object IslandDynamicWidthCoordinator {
         viewTag: String,
         contentWidthPx: Float
     ): Boolean {
-        val prefs = HookEntry.instance?.prefs ?: return false
+        val prefs = HookRuntimeContext.prefs ?: return false
         val config = IslandSlotRuntimeConfig.from(prefs)
         if (!config.geometry.isDynamicWidth ||
             config.modeForTag(viewTag) != RootConstants.ISLAND_CONTENT_MODE_LYRIC
@@ -130,7 +137,7 @@ internal object IslandDynamicWidthCoordinator {
         }
 
         // 非分离模式保留原有对唱宽度锁定；分离模式按各槽位实际内容自适应。
-        val lockedToMaxWidth = shouldLockToMaxWidth(config)
+        val lockedToMaxWidth = shouldLockToMaxWidth(rootView, config)
         val slotBaseWidthDp = if (lockedToMaxWidth) {
             config.geometry.rightMaxWidthDp.toFloat()
         } else {
@@ -187,11 +194,18 @@ internal object IslandDynamicWidthCoordinator {
      * （任意行 isAlignedRight=true，解析器已透传到内部模型）→ 锁定为用户设定最大宽度。
      * 固定宽度和分离歌词模式忽略；每次刷新按当前歌词重新判定，切歌自动解除。
      */
-    private fun shouldLockToMaxWidth(config: IslandSlotRuntimeConfig): Boolean {
+    private fun visibleMode(rootView: ViewGroup, config: IslandSlotRuntimeConfig, tag: String): Int {
+        val mode = config.modeForTag(tag)
+        if (mode == RootConstants.ISLAND_CONTENT_MODE_NONE) return mode
+        val slot = rootView.findViewWithTag<View>(tag) ?: return mode
+        return SlotContentCoordinator.committedMode(slot) ?: mode
+    }
+
+    private fun shouldLockToMaxWidth(rootView: ViewGroup, config: IslandSlotRuntimeConfig): Boolean {
         if (!config.geometry.isDynamicWidth || config.isSplitMode) return false
-        val hasLyricSlot = config.modeForTag(IslandProbeUtils.LEFT_TEST_VIEW_TAG) ==
+        val hasLyricSlot = visibleMode(rootView, config, IslandProbeUtils.LEFT_TEST_VIEW_TAG) ==
                 RootConstants.ISLAND_CONTENT_MODE_LYRIC ||
-                config.modeForTag(IslandProbeUtils.RIGHT_TEST_VIEW_TAG) ==
+                visibleMode(rootView, config, IslandProbeUtils.RIGHT_TEST_VIEW_TAG) ==
                 RootConstants.ISLAND_CONTENT_MODE_LYRIC
         if (!hasLyricSlot) return false
         return LyriconDataBridge.currentSong?.lyrics?.any { it.isAlignedRight } == true
@@ -205,7 +219,7 @@ internal object IslandDynamicWidthCoordinator {
         contentWidthOverridePx: Float? = null,
         lyricOnly: Boolean = false
     ): Float? {
-        val contentMode = config.modeForTag(viewTag)
+        val contentMode = visibleMode(rootView, config, viewTag)
         if (lyricOnly && contentMode == RootConstants.ISLAND_CONTENT_MODE_CUSTOM_MUSIC_INFO) {
             return null
         }
@@ -225,7 +239,11 @@ internal object IslandDynamicWidthCoordinator {
     /** Row models already retain text widths; read the current view instead of a second cache. */
     private fun renderedContentWidthPx(view: View): Float? = when (view) {
         is RichLyricLineView ->
-            maxOf(view.main.lineWidth, view.secondary.lineWidth) * view.renderScale
+            (if (view.main.isWrappedMultiLine) {
+                view.main.displayWidth
+            } else {
+                maxOf(view.main.displayWidth, view.secondary.lineWidth)
+            }) * view.renderScale
         is SpaceGateRichLyricLineView ->
             maxOf(view.main.lineWidth, view.secondary.lineWidth) * view.renderScale
         else -> null
@@ -251,6 +269,14 @@ internal object IslandDynamicWidthCoordinator {
 
         wrapper.maxWidthPx = configuredMaxWidthPx
         wrapper.desiredWidthPx = targetWidthPx
+        val contentMaxWidthPx = (configuredMaxWidthPx - wrapper.paddingLeft - wrapper.paddingRight)
+            .coerceAtLeast(0)
+        for (i in 0 until wrapper.childCount) {
+            val child = wrapper.getChildAt(i)
+            if (child is RichLyricLineView) {
+                child.setAutoWrapMaxWidthPx(contentMaxWidthPx)
+            }
+        }
         // Keep MATCH_PARENT: desiredWidthPx participates in native pre-measurement,
         // while the final parent spec bounds the visible lyric viewport.
         wrapper.requestLayout()
